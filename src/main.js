@@ -12,28 +12,67 @@ import {
   saveVocabEntries,
 } from './vocab/vocabStore.js';
 import { collectUnmappedTerms, translateViaAppsScript } from './vocab/translator.js';
+import {
+  buildHistorySnapshot,
+  clearHistory,
+  deleteHistoryEntry,
+  importHistoryEntries,
+  loadHistoryList,
+  saveHistoryEntry,
+} from './history/historyStore.js';
 import { renderStep1Upload } from './ui/step1Upload.js';
 import { renderStep2Names } from './ui/step2Names.js';
 import { renderStep3Preview } from './ui/step3Preview.js';
 import { renderVocabModal } from './ui/vocabModal.js';
+import { renderHistoryModal } from './ui/historyModal.js';
+
+const THEME_STORAGE_KEY = 'ns_urdu_ledger_theme';
+
+function getInitialTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'dark' || saved === 'light') return saved;
+  } catch {
+    // Ignore storage errors
+  }
+  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
+    return 'dark';
+  }
+  return 'light';
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 const state = {
   step: 1,
   fileName: '',
+  currentRunId: null,
   isParsing: false,
   parseError: null,
   ledger: null,
   vocabMap: new Map(),
   unmappedTerms: [],
+  historyList: [],
   settings: loadSettings(),
   isTranslating: false,
   appsScriptStatus: null,
   showVocabModal: false,
+  showHistoryModal: false,
+  theme: getInitialTheme(),
   typography: {
     fontSize: 13,
     lineHeight: 2.15,
   },
 };
+
+applyTheme(state.theme);
 
 function refreshUnmapped() {
   if (!state.ledger) {
@@ -59,15 +98,31 @@ async function handleFileSelected(file) {
     const rawLedger = await extractLedgerFromPdf(new Uint8Array(buffer));
     const audited = classifyAndAuditLedger(rawLedger);
     state.ledger = applyDiscountRules(audited);
+    state.currentRunId = `run-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     state.appsScriptStatus = null;
     refreshUnmapped();
   } catch (err) {
     state.parseError = `Failed to parse PDF: ${err?.message || 'Unknown error'}`;
     state.ledger = null;
+    state.currentRunId = null;
   } finally {
     state.isParsing = false;
     render();
   }
+}
+
+async function enterStep3() {
+  state.step = 3;
+  if (state.ledger) {
+    const snapshot = buildHistorySnapshot({
+      id: state.currentRunId || undefined,
+      fileName: state.fileName,
+      ledger: state.ledger,
+    });
+    state.currentRunId = snapshot.id;
+    state.historyList = await saveHistoryEntry(snapshot);
+  }
+  render();
 }
 
 async function handleTranslateAppsScript() {
@@ -125,7 +180,11 @@ function render() {
           </div>
         </div>
         <div class="header-actions">
+          <button class="btn" id="open-history-btn">History (${state.historyList.length})</button>
           <button class="btn" id="open-vocab-btn">Vocabulary (${state.vocabMap.size})</button>
+          <button class="btn" id="theme-toggle-btn" aria-label="Toggle dark or light theme">
+            ${state.theme === 'dark' ? '☀️ Light' : '🌙 Dark'}
+          </button>
         </div>
       </header>
 
@@ -149,15 +208,30 @@ function render() {
     </div>
   `;
 
+  root.querySelector('#open-history-btn').addEventListener('click', () => {
+    state.showHistoryModal = true;
+    state.showVocabModal = false;
+    render();
+  });
+
   root.querySelector('#open-vocab-btn').addEventListener('click', () => {
     state.showVocabModal = true;
+    state.showHistoryModal = false;
+    render();
+  });
+
+  root.querySelector('#theme-toggle-btn').addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(state.theme);
     render();
   });
 
   root.querySelectorAll('.step-tab').forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = Number(btn.dataset.step);
-      if (target === 1 || state.ledger) {
+      if (target === 3 && state.ledger) {
+        enterStep3();
+      } else if (target === 1 || state.ledger) {
         state.step = target;
         render();
       }
@@ -189,8 +263,7 @@ function render() {
         render();
       },
       onNextStep: () => {
-        state.step = 3;
-        render();
+        enterStep3();
       },
     });
   } else if (state.step === 3) {
@@ -230,9 +303,43 @@ function render() {
       render();
     },
   });
+
+  renderHistoryModal(modalRoot, state, {
+    onClose: () => {
+      state.showHistoryModal = false;
+      render();
+    },
+    onLoadRun: (id) => {
+      const target = state.historyList.find((item) => item.id === id);
+      if (!target || !target.ledger) return;
+      state.ledger = target.ledger;
+      state.fileName = target.sourceFileName;
+      state.currentRunId = target.id;
+      state.parseError = null;
+      state.appsScriptStatus = null;
+      refreshUnmapped();
+      state.showHistoryModal = false;
+      state.step = 3;
+      render();
+    },
+    onDeleteRun: async (id) => {
+      state.historyList = await deleteHistoryEntry(id);
+      render();
+    },
+    onClearAll: async () => {
+      await clearHistory();
+      state.historyList = [];
+      render();
+    },
+    onImportHistory: async (entries) => {
+      state.historyList = await importHistoryEntries(entries);
+      render();
+    },
+  });
 }
 
 (async function init() {
   state.vocabMap = await loadVocabMap();
+  state.historyList = await loadHistoryList();
   render();
 })();

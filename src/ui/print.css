@@ -4,9 +4,32 @@
     margin: 12mm 10mm 14mm 10mm;
   }
 
+  :root,
+  [data-theme="dark"],
+  [data-theme="light"] {
+    --bg: #ffffff !important;
+    --surface: #ffffff !important;
+    --ink: #000000 !important;
+    --accent: #14533c !important;
+    --border-strong: #999999 !important;
+    --sheet-bg: #ffffff !important;
+    --sheet-ink: #000000 !important;
+    --sheet-muted: #222222 !important;
+    --sheet-border-strong: #000000 !important;
+    --sheet-border: #cccccc !important;
+    --sheet-head-bg: #eef3f0 !important;
+    --sheet-row-alt: #fcfbf8 !important;
+    --sheet-sub-bg: #f6f4ee !important;
+    --sheet-discount-bg: #faf6ec !important;
+    --sheet-discount-border: #d4c49a !important;
+    --sheet-footer-bg: #faf8f4 !important;
+  }
+
   body {
-    background: #fff !important;
-    color: #000 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .app-shell {
@@ -24,6 +47,8 @@
   }
 
   .ledger-sheet {
+    background: #ffffff !important;
+    color: #000000 !important;
     border: none !important;
     border-radius: 0 !important;
     padding: 0 !important;
