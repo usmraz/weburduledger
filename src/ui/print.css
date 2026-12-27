@@ -1,0 +1,46 @@
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm 10mm 14mm 10mm;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .app-shell {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .app-header,
+  .stepper,
+  .preview-toolbar,
+  .step-footer,
+  .no-print {
+    display: none !important;
+  }
+
+  .ledger-sheet {
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .urdu-ledger-table thead {
+    display: table-header-group;
+  }
+
+  .voucher-group {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .sheet-footer-totals {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+}

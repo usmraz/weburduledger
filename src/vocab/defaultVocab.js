@@ -1,0 +1,72 @@
+export const FRANCHISE_INFO = {
+  englishName: 'NAYA SAWERA GHOTKI',
+  urduName: 'نیا سویرا گھوٹکی',
+  franchiseCode: '26289585',
+};
+
+export const FIXED_URDU_LABELS = {
+  company: 'نیا سویرا گھوٹکی',
+  franchiseCodeLabel: 'فرنچائز کوڈ',
+  franchiseCode: '26289585',
+  ledgerTitle: 'کھاتہ تفصیل',
+  accountLabel: 'کھاتہ',
+  periodLabel: 'مدت',
+  date: 'تاریخ',
+  particulars: 'تفصیل',
+  vchNo: 'واؤچر نمبر',
+  vchType: 'قسم',
+  debit: 'ڈیبٹ',
+  credit: 'کریڈٹ',
+  balance: 'بقایا',
+  openingBalance: 'ابتدائی بقایا',
+  currentTotal: 'موجودہ کل',
+  closingBalance: 'اختتامی بقایا',
+  item: 'آئٹم / سروس',
+  qty: 'مقدار',
+  rate: 'ریٹ',
+  lineTotal: 'رقم',
+  grossAmount: 'کل رقم',
+  discount: 'رعایت',
+  tax: 'ٹیکس',
+  netAmount: 'خالص رقم',
+  totalDiscount: 'کل رعایت',
+};
+
+export const DEFAULT_VOCAB_ENTRIES = [
+  // Fixed labels & account terms
+  { source: 'NAYA SAWERA GHOTKI', urdu: 'نیا سویرا گھوٹکی', category: 'label' },
+  { source: 'Sundry Debtors', urdu: 'متفرق قرض دار', category: 'label' },
+  { source: 'Sundry Creditors', urdu: 'متفرق قرض خواہ', category: 'label' },
+  { source: 'Sales', urdu: 'فروخت', category: 'label' },
+  { source: 'Receipt', urdu: 'وصولی', category: 'label' },
+  { source: 'Payment', urdu: 'ادائیگی', category: 'label' },
+  { source: 'Sales Return', urdu: 'واپسی مال', category: 'label' },
+  { source: 'Syngenta Sales', urdu: 'سنجینٹا سیلز', category: 'label' },
+  { source: 'Cash', urdu: 'نقد', category: 'label' },
+  { source: 'Pcs', urdu: 'عدد', category: 'unit' },
+  { source: 'nos', urdu: 'عدد', category: 'unit' },
+  { source: 'Kg', urdu: 'کلو', category: 'unit' },
+  { source: 'Ltr', urdu: 'لیٹر', category: 'unit' },
+
+  // Common bank / party aliases
+  { source: 'Meezan Bank Usman', urdu: 'میزان بینک عثمان', category: 'customer' },
+  { source: 'BARKAT DAWAI 2026 A/C', urdu: 'برکت دوائی 2026 کھاتہ', category: 'customer' },
+
+  // Syngenta & Agro SKUs
+  { source: 'AMISTAR TOP 200ML', urdu: 'ایمسٹار ٹاپ 200 ملی لیٹر', category: 'sku' },
+  { source: 'Vibrance Duo 050 FS', urdu: 'وائبرینس ڈوؤ 050 ایف ایس', category: 'sku' },
+  { source: 'Naya S Urea', urdu: 'نیا سونا یوریا', category: 'sku' },
+  { source: 'NAYA ZINC PLUS', urdu: 'نیا زنک پلس', category: 'sku' },
+  { source: 'Walter Super', urdu: 'والٹر سپر', category: 'sku' },
+  { source: 'AXIAL 330ML', urdu: 'ایکزیل 330 ملی لیٹر', category: 'sku' },
+  { source: 'ALLY MAX 14GM', urdu: 'ایلی میکس 14 گرام', category: 'sku' },
+  { source: 'Ridomil Gold 250GM', urdu: 'ریڈومل گولڈ 250 گرام', category: 'sku' },
+  { source: 'Score 250 EC', urdu: 'اسکور 250 ای سی', category: 'sku' },
+  { source: 'Actara 25 WG', urdu: 'ایکٹارا 25 ڈبلیو جی', category: 'sku' },
+  { source: 'Revus 250 SC', urdu: 'ریوس 250 ایس سی', category: 'sku' },
+  { source: 'Voliam Flexi', urdu: 'وولیم فلیکسی', category: 'sku' },
+  { source: 'Virtako 40 WG', urdu: 'ورٹاکو 40 ڈبلیو جی', category: 'sku' },
+  { source: 'Karate 2.5 EC', urdu: 'کراٹے 2.5 ای سی', category: 'sku' },
+  { source: 'Dual Gold 960 EC', urdu: 'ڈوئل گولڈ 960 ای سی', category: 'sku' },
+  { source: 'Topik 15 WP', urdu: 'ٹوپک 15 ڈبلیو پی', category: 'sku' },
+];

@@ -1,0 +1,24 @@
+{
+  "name": "weburduledger",
+  "version": "1.0.0",
+  "description": "Naya Sawera Urdu Ledger Web - English accounting ledger PDF to print-ready RTL Nastaliq Urdu PDF",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/usmraz/weburduledger.git"
+  },
+  "dependencies": {
+    "pdfjs-dist": "^5.0.0"
+  },
+  "devDependencies": {
+    "jsdom": "^26.0.0",
+    "vite": "^6.0.0",
+    "vitest": "^3.0.0"
+  }
+}
