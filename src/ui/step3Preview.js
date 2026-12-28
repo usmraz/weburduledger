@@ -28,20 +28,15 @@ function renderDiscountSummary(discountSummary, inline = false) {
 function renderCompactItems(entry, vocabMap) {
   if (!entry.items || entry.items.length === 0) return '';
   return `
-    <div class="compact-items-list">
+    <div class="item-list">
       ${entry.items
         .map((item) => {
           const itemUrdu = translateTerm(item.name, vocabMap);
           const unitUrdu = item.unit ? translateTerm(item.unit, vocabMap) : '';
           return `
-            <div class="compact-item-line">
-              <span class="compact-bullet">•</span>
-              <span class="compact-item-name">${escapeHtml(itemUrdu)}</span>
-              —
-              <span class="mono" dir="ltr">${formatAmount(item.qty)}</span>${unitUrdu ? ` <span class="compact-unit">${escapeHtml(unitUrdu)}</span>` : ''}
-              × <span class="mono" dir="ltr">${formatAmount(item.rate)}</span>
-              = <span class="mono" dir="ltr">${formatAmount(item.grossLineTotal)}</span>
-              ${item.description ? `<span class="compact-item-desc">(${escapeHtml(item.description)})</span>` : ''}
+            <div class="item-line compact-item-line">
+              <span class="item-name">• ${escapeHtml(itemUrdu)}${item.description ? ` <span class="desc-party">(${escapeHtml(item.description)})</span>` : ''}</span>
+              <span class="item-math num">${formatAmount(item.qty)}${unitUrdu ? ` ${escapeHtml(unitUrdu)}` : ''} × ${formatAmount(item.rate)} = ${formatAmount(item.grossLineTotal)}</span>
             </div>
           `;
         })
@@ -49,6 +44,14 @@ function renderCompactItems(entry, vocabMap) {
       ${renderDiscountSummary(entry.discountSummary, true)}
     </div>
   `;
+}
+
+function renderBalanceCell(value) {
+  if (value === null || value === undefined) return '—';
+  if (value < 0) {
+    return `<span class="num">${formatAccountingBalance(value)}</span> <span class="bal-cr-unit">${FIXED_URDU_LABELS.creditShort}</span>`;
+  }
+  return `<span class="num">${formatAmount(value)}</span>`;
 }
 
 function renderVoucherGroup(entry, vocabMap, layoutMode = 'compact') {
@@ -62,11 +65,33 @@ function renderVoucherGroup(entry, vocabMap, layoutMode = 'compact') {
     entry.category === 'SALES_RETURN' ||
     entry.category === 'JOURNAL';
 
-  const compactItemsHtml =
-    layoutMode === 'compact' ? renderCompactItems(entry, vocabMap) : '';
+  if (layoutMode === 'compact') {
+    const compactItemsHtml = renderCompactItems(entry, vocabMap);
+    return `
+      <tbody class="voucher-group">
+        <tr class="voucher-main-row">
+          <td>
+            <div class="vch-date num">${escapeHtml(entry.date)}</div>
+            <div class="vch-no">${
+              vchTypeUrdu
+                ? `<span class="vch-type-label${isCreditVoucher ? ' vch-type-credit' : ''}">${escapeHtml(vchTypeUrdu)}</span> `
+                : ''
+            }<span class="num">${escapeHtml(entry.vchNo || '—')}</span></div>
+          </td>
+          <td>
+            <span class="desc-main">${escapeHtml(particularsUrdu)}</span>${narrationUrdu ? ` <span class="desc-party">— ${escapeHtml(narrationUrdu)}</span>` : ''}
+            ${compactItemsHtml}
+          </td>
+          <td class="num-cell debit-val">${entry.debit > 0 ? `<span class="num">${formatAmount(entry.debit)}</span>` : '<span class="muted">—</span>'}</td>
+          <td class="num-cell credit-val">${entry.credit > 0 ? `<span class="num">${formatAmount(entry.credit)}</span>` : '<span class="muted">—</span>'}</td>
+          <td class="num-cell bal-val">${renderBalanceCell(entry.runningBalance)}</td>
+        </tr>
+      </tbody>
+    `;
+  }
 
   const detailedItemsRowHtml =
-    layoutMode === 'detailed' && entry.items && entry.items.length > 0
+    entry.items && entry.items.length > 0
       ? `
       <tr class="voucher-items-row">
         <td colspan="7">
@@ -111,7 +136,6 @@ function renderVoucherGroup(entry, vocabMap, layoutMode = 'compact') {
         <td>
           <div class="voucher-particulars">${escapeHtml(particularsUrdu)}</div>
           ${narrationUrdu ? `<div class="voucher-narration">${escapeHtml(narrationUrdu)}</div>` : ''}
-          ${compactItemsHtml}
         </td>
         <td class="num">${escapeHtml(entry.vchNo || '—')}</td>
         <td>${
@@ -121,13 +145,7 @@ function renderVoucherGroup(entry, vocabMap, layoutMode = 'compact') {
         }</td>
         <td class="num">${entry.debit > 0 ? formatAmount(entry.debit) : '—'}</td>
         <td class="num">${entry.credit > 0 ? formatAmount(entry.credit) : '—'}</td>
-        <td class="num">${
-          entry.runningBalance !== null && entry.runningBalance !== undefined
-            ? entry.runningBalance < 0
-              ? `${formatAccountingBalance(entry.runningBalance)} <span class="bal-cr-unit">${FIXED_URDU_LABELS.creditShort}</span>`
-              : formatAmount(entry.runningBalance)
-            : '—'
-        }</td>
+        <td class="num">${renderBalanceCell(entry.runningBalance)}</td>
       </tr>
       ${detailedItemsRowHtml}
     </tbody>
@@ -146,6 +164,89 @@ export function renderStep3Preview(
 
   const accountUrdu = translateTerm(meta.accountName, vocabMap);
   const groupUrdu = translateTerm(meta.accountGroup, vocabMap);
+
+  const tableHtml =
+    layoutMode === 'compact'
+      ? `
+      <table class="ledger urdu-ledger-table">
+        <thead>
+          <tr>
+            <th style="width: 17%;">تاریخ / واؤچر</th>
+            <th style="width: 49%;">تفصیل و آئٹم بریک ڈاؤن</th>
+            <th class="num-col" style="width: 11%;">${FIXED_URDU_LABELS.debit}</th>
+            <th class="num-col" style="width: 11%;">${FIXED_URDU_LABELS.credit}</th>
+            <th class="num-col" style="width: 12%;">${FIXED_URDU_LABELS.balance}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="opening-row">
+            <td>—</td>
+            <td>${FIXED_URDU_LABELS.openingBalance}${audit.opening < 0 ? ` <span class="sheet-cr-note">(${FIXED_URDU_LABELS.creditBalance})</span>` : ''}</td>
+            <td class="num-cell muted">—</td>
+            <td class="num-cell muted">—</td>
+            <td class="num-cell">${renderBalanceCell(audit.opening)}</td>
+          </tr>
+        </tbody>
+        ${entries.map((entry) => renderVoucherGroup(entry, vocabMap, 'compact')).join('')}
+        <tbody>
+          <tr class="total-row">
+            <td>—</td>
+            <td>${FIXED_URDU_LABELS.currentTotal}</td>
+            <td class="num-cell"><span class="num">${formatAmount(audit.totalDebits)}</span></td>
+            <td class="num-cell"><span class="num">${formatAmount(audit.totalCredits)}</span></td>
+            <td class="num-cell muted">—</td>
+          </tr>
+          <tr class="closing-row">
+            <td>—</td>
+            <td>${FIXED_URDU_LABELS.closingBalance} | ${FIXED_URDU_LABELS.totalDiscount}: <span class="num">${formatAmount(totals?.totalDiscount || 0)}</span>${audit.actualClosing < 0 ? ` | <span class="sheet-cr-note">${FIXED_URDU_LABELS.creditBalance}</span>` : ''}</td>
+            <td class="num-cell muted">—</td>
+            <td class="num-cell muted">—</td>
+            <td class="num-cell">${renderBalanceCell(audit.actualClosing)}</td>
+          </tr>
+        </tbody>
+      </table>
+      `
+      : `
+      <div class="sheet-opening-bar">
+        <span>${FIXED_URDU_LABELS.ledgerTitle}</span>
+        <span>${FIXED_URDU_LABELS.openingBalance}: <span class="mono" dir="ltr">${formatAccountingBalance(audit.opening)}</span>${audit.opening < 0 ? ` <span class="sheet-cr-note">(${FIXED_URDU_LABELS.creditBalance})</span>` : ''}</span>
+      </div>
+
+      <table class="urdu-ledger-table">
+        <thead>
+          <tr>
+            <th class="num">${FIXED_URDU_LABELS.date}</th>
+            <th>${FIXED_URDU_LABELS.particulars}</th>
+            <th class="num">${FIXED_URDU_LABELS.vchNo}</th>
+            <th>${FIXED_URDU_LABELS.vchType}</th>
+            <th class="num">${FIXED_URDU_LABELS.debit}</th>
+            <th class="num">${FIXED_URDU_LABELS.credit}</th>
+            <th class="num">${FIXED_URDU_LABELS.balance}</th>
+          </tr>
+        </thead>
+        ${entries.map((entry) => renderVoucherGroup(entry, vocabMap, 'detailed')).join('')}
+      </table>
+
+      <footer class="sheet-footer-totals">
+        <div class="footer-total-box">
+          <div>${FIXED_URDU_LABELS.currentTotal} (${FIXED_URDU_LABELS.debit})</div>
+          <div class="mono" style="font-weight: 700;">${formatAmount(audit.totalDebits)}</div>
+        </div>
+        <div class="footer-total-box">
+          <div>${FIXED_URDU_LABELS.currentTotal} (${FIXED_URDU_LABELS.credit})</div>
+          <div class="mono" style="font-weight: 700;">${formatAmount(audit.totalCredits)}</div>
+        </div>
+        <div class="footer-total-box">
+          <div>${FIXED_URDU_LABELS.totalDiscount}</div>
+          <div class="mono" style="font-weight: 700;">${formatAmount(totals?.totalDiscount || 0)}</div>
+        </div>
+        <div class="footer-total-box">
+          <div>${FIXED_URDU_LABELS.closingBalance}</div>
+          <div class="mono" dir="ltr" style="font-weight: 700;">${formatAccountingBalance(audit.actualClosing)}</div>
+          ${audit.actualClosing < 0 ? `<div class="sheet-cr-note">${FIXED_URDU_LABELS.creditBalance}</div>` : ''}
+        </div>
+      </footer>
+      `;
 
   container.innerHTML = `
     <div class="toolbar preview-toolbar no-print">
@@ -170,61 +271,19 @@ export function renderStep3Preview(
     </div>
 
     <div class="ledger-sheet ${layoutMode === 'compact' ? 'layout-compact' : 'layout-detailed'}" id="ledger-sheet" dir="rtl">
-      <header class="sheet-header">
+      <header class="doc-header">
         <div>
-          <div class="sheet-company">${FIXED_URDU_LABELS.company}</div>
-          <div class="sheet-meta">
-            ${FIXED_URDU_LABELS.franchiseCodeLabel}: <span class="mono">${FIXED_URDU_LABELS.franchiseCode}</span>
-          </div>
+          <h1 class="doc-title">${FIXED_URDU_LABELS.company}</h1>
+          <p class="doc-subtitle">${escapeHtml(accountUrdu)}${groupUrdu ? ` — ${escapeHtml(groupUrdu)}` : ''}</p>
         </div>
-        <div style="text-align: left;">
-          <div style="font-weight: 700; font-size: 1.1em;">${escapeHtml(accountUrdu)}</div>
-          <div class="sheet-meta">
-            ${groupUrdu ? `${escapeHtml(groupUrdu)} • ` : ''}
-            <span class="mono">${escapeHtml(meta.dateRange || '')}</span>
-          </div>
+        <div class="doc-meta">
+          <div>${FIXED_URDU_LABELS.franchiseCodeLabel}: <span class="num">${FIXED_URDU_LABELS.franchiseCode}</span></div>
+          <div>${FIXED_URDU_LABELS.periodLabel}: <span class="num">${escapeHtml(meta.dateRange || '')}</span></div>
+          <div>${layoutMode === 'compact' ? 'مختصر رپورٹ' : 'تفصیلی رپورٹ'}</div>
         </div>
       </header>
 
-      <div class="sheet-opening-bar">
-        <span>${FIXED_URDU_LABELS.ledgerTitle}</span>
-        <span>${FIXED_URDU_LABELS.openingBalance}: <span class="mono" dir="ltr">${formatAccountingBalance(audit.opening)}</span>${audit.opening < 0 ? ` <span class="sheet-cr-note">(${FIXED_URDU_LABELS.creditBalance})</span>` : ''}</span>
-      </div>
-
-      <table class="urdu-ledger-table">
-        <thead>
-          <tr>
-            <th class="num">${FIXED_URDU_LABELS.date}</th>
-            <th>${FIXED_URDU_LABELS.particulars}</th>
-            <th class="num">${FIXED_URDU_LABELS.vchNo}</th>
-            <th>${FIXED_URDU_LABELS.vchType}</th>
-            <th class="num">${FIXED_URDU_LABELS.debit}</th>
-            <th class="num">${FIXED_URDU_LABELS.credit}</th>
-            <th class="num">${FIXED_URDU_LABELS.balance}</th>
-          </tr>
-        </thead>
-        ${entries.map((entry) => renderVoucherGroup(entry, vocabMap, layoutMode)).join('')}
-      </table>
-
-      <footer class="sheet-footer-totals">
-        <div class="footer-total-box">
-          <div>${FIXED_URDU_LABELS.currentTotal} (${FIXED_URDU_LABELS.debit})</div>
-          <div class="mono" style="font-weight: 700;">${formatAmount(audit.totalDebits)}</div>
-        </div>
-        <div class="footer-total-box">
-          <div>${FIXED_URDU_LABELS.currentTotal} (${FIXED_URDU_LABELS.credit})</div>
-          <div class="mono" style="font-weight: 700;">${formatAmount(audit.totalCredits)}</div>
-        </div>
-        <div class="footer-total-box">
-          <div>${FIXED_URDU_LABELS.totalDiscount}</div>
-          <div class="mono" style="font-weight: 700;">${formatAmount(totals?.totalDiscount || 0)}</div>
-        </div>
-        <div class="footer-total-box">
-          <div>${FIXED_URDU_LABELS.closingBalance}</div>
-          <div class="mono" dir="ltr" style="font-weight: 700;">${formatAccountingBalance(audit.actualClosing)}</div>
-          ${audit.actualClosing < 0 ? `<div class="sheet-cr-note">${FIXED_URDU_LABELS.creditBalance}</div>` : ''}
-        </div>
-      </footer>
+      ${tableHtml}
     </div>
   `;
 

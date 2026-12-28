@@ -435,33 +435,53 @@ body {
   background: #ffffff;
   border: 1px solid #222222;
   border-radius: 6px;
-  padding: 18px 20px;
+  padding: 16px 18px;
   direction: rtl;
-  font-family: 'Noto Nastaliq Urdu', serif;
+  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
   font-size: var(--urdu-font-size);
   line-height: var(--urdu-line-height);
   color: #000000;
 }
 
-.sheet-header {
+.ledger-sheet .num {
+  font-family: 'IBM Plex Mono', 'Segoe UI', Arial, sans-serif;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+}
+
+.doc-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: flex-end;
   border-bottom: 1.5px solid #000000;
-  padding-bottom: 8px;
-  margin-bottom: 10px;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
   gap: 16px;
 }
 
-.sheet-company {
-  font-size: 1.4em;
+.doc-title {
+  margin: 0;
+  font-size: 1.45em;
   font-weight: 700;
   color: #000000;
+  line-height: 1.4;
 }
 
-.sheet-meta {
-  font-size: 0.9em;
+.doc-subtitle {
+  margin: 0;
+  font-size: 0.95em;
+  font-weight: 600;
   color: #111111;
+  line-height: 1.4;
+}
+
+.doc-meta {
+  text-align: left;
+  font-size: 0.85em;
+  color: #111111;
+  line-height: 1.5;
 }
 
 .sheet-opening-bar {
@@ -473,7 +493,7 @@ body {
 }
 
 .sheet-cr-note {
-  font-size: 0.82em;
+  font-size: 0.84em;
   font-weight: 600;
   color: #000000;
 }
@@ -486,6 +506,10 @@ body {
   color: #000000;
 }
 
+table.ledger {
+  table-layout: fixed;
+}
+
 .urdu-ledger-table thead {
   display: table-header-group;
 }
@@ -494,6 +518,8 @@ body {
   background: transparent;
   border-top: 1.5px solid #000000;
   border-bottom: 1.5px solid #000000;
+  border-left: 0.5px solid #666666;
+  border-right: 0.5px solid #666666;
   padding: 4px 6px;
   text-align: right;
   font-weight: 700;
@@ -502,6 +528,7 @@ body {
 }
 
 .urdu-ledger-table th.num,
+.urdu-ledger-table th.num-col,
 .urdu-ledger-table td.num {
   text-align: left;
   font-family: 'IBM Plex Mono', monospace;
@@ -512,10 +539,29 @@ body {
 
 .urdu-ledger-table td {
   padding: 4px 6px;
-  border-bottom: 0.75px solid #444444;
+  border-bottom: 0.75px solid #555555;
+  border-left: 0.5px solid #999999;
+  border-right: 0.5px solid #999999;
   vertical-align: top;
+  overflow-wrap: break-word;
   background: transparent;
   color: #000000;
+}
+
+.urdu-ledger-table tr.opening-row td {
+  border-bottom: 1.5px solid #000000;
+  font-weight: 700;
+}
+
+.urdu-ledger-table tr.total-row td {
+  border-top: 1.5px solid #000000;
+  border-bottom: 1px solid #333333;
+  font-weight: 700;
+}
+
+.urdu-ledger-table tr.closing-row td {
+  border-bottom: 1.5px solid #000000;
+  font-weight: 700;
 }
 
 .voucher-group {
@@ -526,6 +572,76 @@ body {
 .voucher-main-row td {
   font-weight: 600;
   background: transparent;
+}
+
+.vch-date {
+  font-weight: 600;
+  font-size: 0.92em;
+  color: #000000;
+}
+
+.vch-no {
+  font-size: 0.84em;
+  font-weight: 400;
+  color: #222222;
+  margin-top: 1px;
+}
+
+.desc-main {
+  font-weight: 600;
+  color: #000000;
+}
+
+.desc-party {
+  color: #222222;
+  font-size: 0.9em;
+  font-weight: 400;
+}
+
+.item-list {
+  margin-top: 2px;
+  padding-right: 8px;
+  border-right: 1.5px solid #555555;
+  font-size: 0.88em;
+  font-weight: 400;
+  color: #111111;
+  line-height: 1.5;
+}
+
+.item-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.item-name {
+  color: #000000;
+}
+
+.item-math {
+  color: #111111;
+  white-space: nowrap;
+}
+
+.num-cell {
+  text-align: left;
+  font-size: 0.92em;
+  white-space: nowrap;
+}
+
+.debit-val,
+.credit-val,
+.bal-val {
+  color: #000000;
+  font-weight: 600;
+}
+
+.bal-val {
+  font-weight: 700;
+}
+
+.muted {
+  color: #555555;
 }
 
 .voucher-particulars {
@@ -539,32 +655,6 @@ body {
   margin-top: 1px;
 }
 
-.compact-items-list {
-  margin-top: 2px;
-  padding-right: 10px;
-  font-weight: 400;
-  font-size: 0.88em;
-  line-height: 1.65;
-  color: #111111;
-}
-
-.compact-item-line {
-  padding: 1px 0;
-}
-
-.compact-bullet {
-  margin-left: 4px;
-}
-
-.compact-unit {
-  margin-right: 2px;
-}
-
-.compact-item-desc {
-  font-size: 0.92em;
-  color: #222222;
-}
-
 .vch-type-label {
   font-weight: 500;
   color: #000000;
@@ -573,7 +663,7 @@ body {
 .vch-type-credit {
   border: 0.75px solid #222222;
   border-radius: 3px;
-  padding: 0 4px;
+  padding: 0 3px;
   font-weight: 600;
   background: transparent;
 }

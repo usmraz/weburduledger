@@ -68,9 +68,14 @@ describe('E2E 3-step pipeline on Ledger - Barkat Dawai 2026.pdf', () => {
     expect(sheet.textContent).toContain('26289585');
     expect(sheet.textContent).toContain('برکت دوائی 2026 کھاتہ');
     expect(sheet.querySelectorAll('tbody.voucher-group').length).toBe(21);
-    // Compact mode by default: no repeated sub-table headers, inline bulleted items instead
+    // Compact mode by default: 5-column mock layout, no repeated sub-table headers
     expect(sheet.querySelectorAll('.items-subtable').length).toBe(0);
     expect(sheet.querySelectorAll('.compact-item-line').length).toBeGreaterThan(0);
+    expect(sheet.querySelectorAll('.opening-row').length).toBe(1);
+    expect(sheet.querySelectorAll('.total-row').length).toBe(1);
+    expect(sheet.querySelectorAll('.closing-row').length).toBe(1);
+    expect(sheet.textContent).toContain('تاریخ / واؤچر');
+    expect(sheet.textContent).toContain('تفصیل و آئٹم بریک ڈاؤن');
     expect(sheet.textContent).toContain('•');
 
     // Toggle to Detailed mode restores expanded sub-tables
