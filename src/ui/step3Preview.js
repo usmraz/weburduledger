@@ -169,6 +169,9 @@ export function renderStep3Preview(
   const layoutMode = state.previewLayout === 'detailed' ? 'detailed' : 'compact';
   const { meta, audit, entries, totals } = ledger;
 
+  const companyUrdu = meta.company
+    ? translateTerm(meta.company, vocabMap, FIXED_URDU_LABELS.company)
+    : FIXED_URDU_LABELS.company;
   const accountUrdu = translateTerm(meta.accountName, vocabMap);
 
   const tableHtml =
@@ -278,12 +281,14 @@ export function renderStep3Preview(
 
     <div class="ledger-sheet ${layoutMode === 'compact' ? 'layout-compact' : 'layout-detailed'}" id="ledger-sheet" dir="rtl">
       <header class="doc-header">
-        <div>
-          <h1 class="doc-title">${FIXED_URDU_LABELS.company}</h1>
+        <div class="doc-header-company">
+          <h1 class="doc-title">${escapeHtml(companyUrdu)}</h1>
+        </div>
+        <div class="doc-header-account">
           <p class="doc-subtitle">${escapeHtml(accountUrdu)}</p>
         </div>
-        <div class="doc-meta">
-          <div>${FIXED_URDU_LABELS.periodLabel}: <span class="num date-range" dir="ltr">${escapeHtml(meta.dateRange || '')}</span></div>
+        <div class="doc-header-period">
+          <span class="num date-range" dir="ltr">${escapeHtml(meta.dateRange || '')}</span>
         </div>
       </header>
 

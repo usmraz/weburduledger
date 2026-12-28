@@ -452,18 +452,33 @@ body {
 }
 
 .doc-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
   border-bottom: 1.5px solid #000000;
   padding-bottom: 6px;
   margin-bottom: 8px;
-  gap: 16px;
+  gap: 12px;
+}
+
+.doc-header-company {
+  text-align: right;
+}
+
+.doc-header-account {
+  text-align: center;
+}
+
+.doc-header-period {
+  text-align: left;
+  font-size: 0.85em;
+  color: #111111;
+  line-height: 1.4;
 }
 
 .doc-title {
   margin: 0;
-  font-size: 1.45em;
+  font-size: 1.35em;
   font-weight: 700;
   color: #000000;
   line-height: 1.4;
@@ -471,17 +486,10 @@ body {
 
 .doc-subtitle {
   margin: 0;
-  font-size: 0.95em;
-  font-weight: 600;
-  color: #111111;
+  font-size: 1.05em;
+  font-weight: 700;
+  color: #000000;
   line-height: 1.4;
-}
-
-.doc-meta {
-  text-align: left;
-  font-size: 0.85em;
-  color: #111111;
-  line-height: 1.5;
 }
 
 .sheet-opening-bar {

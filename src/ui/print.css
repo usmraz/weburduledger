@@ -60,6 +60,13 @@
     padding: 0 !important;
   }
 
+  .doc-header {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr 1fr !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+
   .urdu-ledger-table th,
   .urdu-ledger-table td {
     padding: 3px 5px !important;

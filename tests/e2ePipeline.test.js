@@ -89,9 +89,11 @@ describe('E2E 3-step pipeline on Ledger - Barkat Dawai 2026.pdf', () => {
     expect(mathSpans[0].getAttribute('dir')).toBe('ltr');
     expect(mathSpans.some((el) => /\d+\.\d{2}\s+Pcs\s+×/.test(el.textContent))).toBe(true);
     expect(mathSpans.some((el) => el.textContent.includes('عدد'))).toBe(false);
-    const dateRangeEl = sheet.querySelector('.doc-meta .date-range');
+    const dateRangeEl = sheet.querySelector('.doc-header-period .date-range');
     expect(dateRangeEl).not.toBeNull();
     expect(dateRangeEl.getAttribute('dir')).toBe('ltr');
+    expect(sheet.querySelector('.doc-header-company')?.textContent.trim()).toBe('نیا سویرا گھوٹکی');
+    expect(sheet.querySelector('.doc-header-account')?.textContent.trim()).toBe('برکت دوائی 2026 کھاتہ');
 
     // Toggle to Detailed mode restores expanded sub-tables
     const detailedBtn = container.querySelector('#layout-detailed-btn');
