@@ -611,7 +611,8 @@ table.ledger {
 .item-line {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
+  align-items: baseline;
+  gap: 12px;
 }
 
 .item-name {
@@ -620,6 +621,9 @@ table.ledger {
 
 .item-math {
   color: #111111;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 

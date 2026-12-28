@@ -78,6 +78,16 @@ describe('E2E 3-step pipeline on Ledger - Barkat Dawai 2026.pdf', () => {
     expect(sheet.textContent).toContain('تفصیل و آئٹم بریک ڈاؤن');
     expect(sheet.textContent).toContain('•');
 
+    // BiDi Option B: isolated LTR math with Pcs/nos (never عدد) and isolated date range
+    const mathSpans = [...sheet.querySelectorAll('.item-math')];
+    expect(mathSpans.length).toBeGreaterThan(0);
+    expect(mathSpans[0].getAttribute('dir')).toBe('ltr');
+    expect(mathSpans.some((el) => /\d+\.\d{2}\s+Pcs\s+×/.test(el.textContent))).toBe(true);
+    expect(mathSpans.some((el) => el.textContent.includes('عدد'))).toBe(false);
+    const dateRangeEl = sheet.querySelector('.doc-meta .date-range');
+    expect(dateRangeEl).not.toBeNull();
+    expect(dateRangeEl.getAttribute('dir')).toBe('ltr');
+
     // Toggle to Detailed mode restores expanded sub-tables
     const detailedBtn = container.querySelector('#layout-detailed-btn');
     expect(detailedBtn).not.toBeNull();
@@ -272,5 +282,64 @@ describe('E2E 3-step pipeline on Ledger - Barkat Dawai 2026.pdf', () => {
     const sheet = container.querySelector('#ledger-sheet');
     expect(sheet.textContent).toContain('گندم کے لیے پیشگی رقم');
     expect(sheet.textContent).toContain('(1,015,600.00)');
+  });
+
+  it('preserves explicit nos unit and renders Pcs (never عدد) in isolated LTR item math', () => {
+    const ledger = {
+      meta: {
+        company: 'NAYA SAWERA GHOTKI',
+        accountName: 'TEST PARTY A/C',
+        accountGroup: 'Sundry Debtors',
+        dateRange: '12/09/2026 to 28/12/2026',
+      },
+      audit: {
+        passed: true,
+        opening: 0,
+        totalDebits: 7800,
+        totalCredits: 0,
+        expectedClosing: 7800,
+        actualClosing: 7800,
+        discrepancy: 0,
+        warnings: [],
+      },
+      totals: { totalGross: 7800, totalDiscount: 0, totalTax: 0 },
+      entries: [
+        {
+          id: 'vch-1',
+          date: '12/09/2026',
+          particulars: 'Syngenta Sales',
+          vchNo: '680029',
+          vchType: 'Sales',
+          category: 'SALES',
+          debit: 7800,
+          credit: 0,
+          runningBalance: 7800,
+          items: [
+            { name: 'AMISTAR TOP 200ML', qty: 2, unit: 'Pcs', rate: 1550, grossLineTotal: 3100, description: '' },
+            { name: 'Axial lt', qty: 1, unit: 'nos', rate: 4700, grossLineTotal: 4700, description: '' },
+          ],
+          discountSummary: { hasDiscount: false },
+          warnings: [],
+        },
+      ],
+    };
+
+    const vocabMap = new Map(
+      DEFAULT_VOCAB_ENTRIES.map((e) => [normalizeKey(e.source), { ...e, key: normalizeKey(e.source) }])
+    );
+    const container = document.createElement('div');
+    renderStep3Preview(
+      container,
+      { ledger, vocabMap, typography: { fontSize: 12.5, lineHeight: 1.85 } },
+      { onUpdateTypography: () => {}, onPrevStep: () => {} }
+    );
+
+    const maths = [...container.querySelectorAll('.item-math')].map((el) => el.textContent.trim());
+    expect(maths).toEqual([
+      '2.00 Pcs × 1,550.00 = 3,100.00',
+      '1.00 nos × 4,700.00 = 4,700.00',
+    ]);
+    expect(container.querySelector('.date-range')?.getAttribute('dir')).toBe('ltr');
+    expect(container.querySelector('#ledger-sheet')?.textContent).not.toContain('عدد');
   });
 });

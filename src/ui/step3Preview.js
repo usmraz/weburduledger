@@ -25,6 +25,13 @@ function renderDiscountSummary(discountSummary, inline = false) {
   </div>`;
 }
 
+function formatItemUnit(rawUnit) {
+  const u = String(rawUnit || '').trim();
+  if (!u || /^pcs$/i.test(u) || u === 'عدد') return 'Pcs';
+  if (/^nos$/i.test(u)) return 'nos';
+  return u;
+}
+
 function renderCompactItems(entry, vocabMap) {
   if (!entry.items || entry.items.length === 0) return '';
   return `
@@ -32,11 +39,11 @@ function renderCompactItems(entry, vocabMap) {
       ${entry.items
         .map((item) => {
           const itemUrdu = translateTerm(item.name, vocabMap);
-          const unitUrdu = item.unit ? translateTerm(item.unit, vocabMap) : '';
+          const unitLabel = formatItemUnit(item.unit);
           return `
             <div class="item-line compact-item-line">
               <span class="item-name">• ${escapeHtml(itemUrdu)}${item.description ? ` <span class="desc-party">(${escapeHtml(item.description)})</span>` : ''}</span>
-              <span class="item-math num">${formatAmount(item.qty)}${unitUrdu ? ` ${escapeHtml(unitUrdu)}` : ''} × ${formatAmount(item.rate)} = ${formatAmount(item.grossLineTotal)}</span>
+              <span class="item-math num" dir="ltr">${formatAmount(item.qty)} ${escapeHtml(unitLabel)} × ${formatAmount(item.rate)} = ${formatAmount(item.grossLineTotal)}</span>
             </div>
           `;
         })
@@ -109,11 +116,11 @@ function renderVoucherGroup(entry, vocabMap, layoutMode = 'compact') {
               ${entry.items
                 .map((item) => {
                   const itemUrdu = translateTerm(item.name, vocabMap);
-                  const unitUrdu = item.unit ? translateTerm(item.unit, vocabMap) : '';
+                  const unitLabel = formatItemUnit(item.unit);
                   return `
                     <tr>
                       <td>${escapeHtml(itemUrdu)}</td>
-                      <td class="num">${formatAmount(item.qty)}${unitUrdu ? ` ${escapeHtml(unitUrdu)}` : ''}</td>
+                      <td class="num" dir="ltr">${formatAmount(item.qty)} ${escapeHtml(unitLabel)}</td>
                       <td class="num">${formatAmount(item.rate)}</td>
                       <td class="num">${formatAmount(item.grossLineTotal)}</td>
                       <td>${escapeHtml(item.description || '')}</td>
@@ -277,8 +284,8 @@ export function renderStep3Preview(
           <p class="doc-subtitle">${escapeHtml(accountUrdu)}${groupUrdu ? ` — ${escapeHtml(groupUrdu)}` : ''}</p>
         </div>
         <div class="doc-meta">
-          <div>${FIXED_URDU_LABELS.franchiseCodeLabel}: <span class="num">${FIXED_URDU_LABELS.franchiseCode}</span></div>
-          <div>${FIXED_URDU_LABELS.periodLabel}: <span class="num">${escapeHtml(meta.dateRange || '')}</span></div>
+          <div>${FIXED_URDU_LABELS.franchiseCodeLabel}: <span class="num" dir="ltr">${FIXED_URDU_LABELS.franchiseCode}</span></div>
+          <div>${FIXED_URDU_LABELS.periodLabel}: <span class="num date-range" dir="ltr">${escapeHtml(meta.dateRange || '')}</span></div>
           <div>${layoutMode === 'compact' ? 'مختصر رپورٹ' : 'تفصیلی رپورٹ'}</div>
         </div>
       </header>
