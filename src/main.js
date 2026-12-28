@@ -66,9 +66,10 @@ const state = {
   showVocabModal: false,
   showHistoryModal: false,
   theme: getInitialTheme(),
+  previewLayout: 'compact',
   typography: {
-    fontSize: 13,
-    lineHeight: 2.15,
+    fontSize: 12.5,
+    lineHeight: 1.85,
   },
 };
 
@@ -270,6 +271,10 @@ function render() {
     renderStep3Preview(stepContent, state, {
       onUpdateTypography: (typo) => {
         state.typography = typo;
+      },
+      onUpdatePreviewLayout: (layout) => {
+        state.previewLayout = layout;
+        render();
       },
       onPrevStep: () => {
         state.step = 2;

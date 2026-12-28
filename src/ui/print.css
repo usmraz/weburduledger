@@ -1,7 +1,7 @@
 @media print {
   @page {
     size: A4 portrait;
-    margin: 12mm 10mm 14mm 10mm;
+    margin: 8mm 8mm 10mm 8mm;
   }
 
   :root,
@@ -10,26 +10,26 @@
     --bg: #ffffff !important;
     --surface: #ffffff !important;
     --ink: #000000 !important;
-    --accent: #14533c !important;
-    --border-strong: #999999 !important;
+    --accent: #000000 !important;
+    --border-strong: #000000 !important;
     --sheet-bg: #ffffff !important;
     --sheet-ink: #000000 !important;
-    --sheet-muted: #222222 !important;
+    --sheet-muted: #000000 !important;
     --sheet-border-strong: #000000 !important;
-    --sheet-border: #cccccc !important;
-    --sheet-head-bg: #eef3f0 !important;
-    --sheet-row-alt: #fcfbf8 !important;
-    --sheet-sub-bg: #f6f4ee !important;
-    --sheet-discount-bg: #faf6ec !important;
-    --sheet-discount-border: #d4c49a !important;
-    --sheet-footer-bg: #faf8f4 !important;
+    --sheet-border: #333333 !important;
+    --sheet-head-bg: transparent !important;
+    --sheet-row-alt: transparent !important;
+    --sheet-sub-bg: transparent !important;
+    --sheet-discount-bg: transparent !important;
+    --sheet-discount-border: #333333 !important;
+    --sheet-footer-bg: transparent !important;
   }
 
   body {
     background: #ffffff !important;
     color: #000000 !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    -webkit-print-color-adjust: economy;
+    print-color-adjust: economy;
   }
 
   .app-shell {
@@ -46,13 +46,23 @@
     display: none !important;
   }
 
+  .ledger-sheet,
+  .ledger-sheet * {
+    background: transparent !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+  }
+
   .ledger-sheet {
     background: #ffffff !important;
-    color: #000000 !important;
     border: none !important;
     border-radius: 0 !important;
     padding: 0 !important;
-    box-shadow: none !important;
+  }
+
+  .urdu-ledger-table th,
+  .urdu-ledger-table td {
+    padding: 3px 5px !important;
   }
 
   .urdu-ledger-table thead {

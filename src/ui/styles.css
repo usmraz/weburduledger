@@ -425,44 +425,65 @@ body {
   overflow-y: auto;
 }
 
-/* RTL Ledger Sheet Preview */
+.layout-toggle {
+  display: inline-flex;
+  gap: 4px;
+}
+
+/* RTL Ledger Sheet Preview (pure B&W toner-friendly) */
 .ledger-sheet {
-  background: var(--sheet-bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 24px 26px;
+  background: #ffffff;
+  border: 1px solid #222222;
+  border-radius: 6px;
+  padding: 18px 20px;
   direction: rtl;
   font-family: 'Noto Nastaliq Urdu', serif;
   font-size: var(--urdu-font-size);
   line-height: var(--urdu-line-height);
-  color: var(--sheet-ink);
+  color: #000000;
 }
 
 .sheet-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  border-bottom: 2px solid var(--sheet-border-strong);
-  padding-bottom: 10px;
-  margin-bottom: 14px;
+  border-bottom: 1.5px solid #000000;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
   gap: 16px;
 }
 
 .sheet-company {
-  font-size: 1.45em;
+  font-size: 1.4em;
   font-weight: 700;
-  color: var(--accent);
+  color: #000000;
 }
 
 .sheet-meta {
-  font-size: 0.92em;
-  color: var(--sheet-muted);
+  font-size: 0.9em;
+  color: #111111;
+}
+
+.sheet-opening-bar {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #000000;
+}
+
+.sheet-cr-note {
+  font-size: 0.82em;
+  font-weight: 600;
+  color: #000000;
 }
 
 .urdu-ledger-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 1em;
+  background: #ffffff;
+  color: #000000;
 }
 
 .urdu-ledger-table thead {
@@ -470,13 +491,14 @@ body {
 }
 
 .urdu-ledger-table th {
-  background: var(--sheet-head-bg);
-  border-top: 1.5px solid var(--sheet-border-strong);
-  border-bottom: 1.5px solid var(--sheet-border-strong);
-  padding: 6px 8px;
+  background: transparent;
+  border-top: 1.5px solid #000000;
+  border-bottom: 1.5px solid #000000;
+  padding: 4px 6px;
   text-align: right;
   font-weight: 700;
   white-space: nowrap;
+  color: #000000;
 }
 
 .urdu-ledger-table th.num,
@@ -489,9 +511,11 @@ body {
 }
 
 .urdu-ledger-table td {
-  padding: 6px 8px;
-  border-bottom: 1px solid var(--sheet-border);
+  padding: 4px 6px;
+  border-bottom: 0.75px solid #444444;
   vertical-align: top;
+  background: transparent;
+  color: #000000;
 }
 
 .voucher-group {
@@ -501,20 +525,68 @@ body {
 
 .voucher-main-row td {
   font-weight: 600;
-  background: var(--sheet-row-alt);
+  background: transparent;
+}
+
+.voucher-particulars {
+  font-weight: 600;
 }
 
 .voucher-narration {
   font-weight: 400;
   font-size: 0.86em;
-  color: var(--sheet-muted);
+  color: #222222;
+  margin-top: 1px;
+}
+
+.compact-items-list {
   margin-top: 2px;
+  padding-right: 10px;
+  font-weight: 400;
+  font-size: 0.88em;
+  line-height: 1.65;
+  color: #111111;
+}
+
+.compact-item-line {
+  padding: 1px 0;
+}
+
+.compact-bullet {
+  margin-left: 4px;
+}
+
+.compact-unit {
+  margin-right: 2px;
+}
+
+.compact-item-desc {
+  font-size: 0.92em;
+  color: #222222;
+}
+
+.vch-type-label {
+  font-weight: 500;
+  color: #000000;
+}
+
+.vch-type-credit {
+  border: 0.75px solid #222222;
+  border-radius: 3px;
+  padding: 0 4px;
+  font-weight: 600;
+  background: transparent;
+}
+
+.bal-cr-unit {
+  font-family: 'Noto Nastaliq Urdu', serif;
+  font-size: 0.8em;
 }
 
 .voucher-items-row td {
-  padding: 4px 18px 10px 8px;
-  background: var(--sheet-bg);
-  border-bottom: 1.5px solid var(--border-strong);
+  padding: 3px 16px 8px 6px;
+  background: transparent;
+  border-bottom: 1px solid #000000;
 }
 
 .items-subtable {
@@ -525,44 +597,58 @@ body {
 }
 
 .items-subtable th {
-  background: var(--sheet-sub-bg);
-  border-top: 1px solid var(--sheet-border);
-  border-bottom: 1px solid var(--sheet-border);
-  padding: 3px 6px;
+  background: transparent;
+  border-top: 0.75px solid #333333;
+  border-bottom: 0.75px solid #333333;
+  padding: 2px 6px;
   font-weight: 600;
 }
 
 .items-subtable td {
-  padding: 3px 6px;
-  border-bottom: 1px dashed var(--sheet-border);
+  padding: 2px 6px;
+  border-bottom: 0.5px dashed #666666;
+  background: transparent;
+}
+
+.bill-discount-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 3px;
+  padding-top: 2px;
+  border-top: 0.5px dashed #444444;
+  font-size: 0.92em;
+  color: #000000;
 }
 
 .bill-discount-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 18px;
-  margin-top: 6px;
-  padding: 4px 8px;
-  background: var(--sheet-discount-bg);
-  border: 1px solid var(--sheet-discount-border);
-  border-radius: 4px;
+  gap: 16px;
+  margin-top: 5px;
+  padding: 3px 8px;
+  background: transparent;
+  border: 0.75px solid #333333;
+  border-radius: 3px;
   font-size: 0.9em;
+  color: #000000;
 }
 
 .sheet-footer-totals {
-  margin-top: 14px;
-  border-top: 2px solid var(--sheet-border-strong);
-  padding-top: 10px;
+  margin-top: 10px;
+  border-top: 1.5px solid #000000;
+  padding-top: 8px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
 }
 
 .footer-total-box {
-  padding: 6px 10px;
-  border: 1px solid var(--sheet-border);
-  background: var(--sheet-footer-bg);
-  border-radius: 4px;
+  padding: 5px 8px;
+  border: 0.75px solid #333333;
+  background: transparent;
+  border-radius: 3px;
+  color: #000000;
 }
 
 /* Badges & History */

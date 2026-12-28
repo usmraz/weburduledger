@@ -68,6 +68,21 @@ describe('E2E 3-step pipeline on Ledger - Barkat Dawai 2026.pdf', () => {
     expect(sheet.textContent).toContain('26289585');
     expect(sheet.textContent).toContain('برکت دوائی 2026 کھاتہ');
     expect(sheet.querySelectorAll('tbody.voucher-group').length).toBe(21);
+    // Compact mode by default: no repeated sub-table headers, inline bulleted items instead
+    expect(sheet.querySelectorAll('.items-subtable').length).toBe(0);
+    expect(sheet.querySelectorAll('.compact-item-line').length).toBeGreaterThan(0);
+    expect(sheet.textContent).toContain('•');
+
+    // Toggle to Detailed mode restores expanded sub-tables
+    const detailedBtn = container.querySelector('#layout-detailed-btn');
+    expect(detailedBtn).not.toBeNull();
+    detailedBtn.click();
+    const detailedSheet = container.querySelector('#ledger-sheet');
+    expect(detailedSheet.querySelectorAll('.items-subtable').length).toBeGreaterThan(0);
+
+    // Toggle back to Compact
+    container.querySelector('#layout-compact-btn').click();
+    expect(container.querySelector('#ledger-sheet').querySelectorAll('.items-subtable').length).toBe(0);
   });
 
   it('reconciles credit/payable ledger (Pawan Sarhad fixture) and displays credit/payable balances in English and Urdu views', () => {
