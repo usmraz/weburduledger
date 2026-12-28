@@ -72,7 +72,7 @@ function buildColumnBands(headerItems, columnSpecs) {
         ? col.x + (next.x - col.x) * 0.45
         : (col.x + next.x) / 2
       : Infinity;
-    return { key: col.key, x: col.x, minX, maxX };
+    return { key: col.key, x: col.x, minX, maxX, numeric: col.numeric };
   });
 }
 
@@ -90,6 +90,10 @@ function assignToColumns(lineItems, bands) {
       );
     }
     if (bestBand) {
+      // Ignore stray percentage/tax fragments (e.g. "16%") in numeric columns other than tax
+      if (bestBand.numeric && bestBand.key !== 'tax' && /^\d+(?:\.\d+)?%$/i.test(txt)) {
+        continue;
+      }
       row[bestBand.key].push(txt);
     }
   }
@@ -110,6 +114,7 @@ const MAIN_COLUMN_SPECS = [
   { key: 'debit', match: /^DEBIT$/i, numeric: true },
   { key: 'credit', match: /^CREDIT$/i, numeric: true },
   { key: 'runningBalance', match: /^RUNNING(?:\s*BALANCE)?$/i, numeric: true },
+  { key: 'narration', match: /^NARRATION$/i },
 ];
 
 const ITEM_COLUMN_SPECS = [
@@ -126,7 +131,7 @@ const ITEM_COLUMN_SPECS = [
 function extractAmountsFromLine(text) {
   const tokens =
     String(text).match(
-      /\(\s*(?:PKR|RS\.?|₨)?\s*-?[\d,]+(?:\.\d+)+\s*\)|(?:PKR|RS\.?|₨)?\s*\(?\s*-?[\d,]+(?:\.\d+)+\s*\)?/gi
+      /\(\s*(?:PKR|RS\.?|₨)?\s*-?(?:[\d,]+(?:\.\d{3})*\.\d{2}|[\d,]+(?:\.\d+)+)\s*\)|(?:PKR|RS\.?|₨)?\s*\(?\s*-?(?:[\d,]+(?:\.\d{3})*\.\d{2}|[\d,]+(?:\.\d+)+)\s*\)?/gi
     ) || [];
   return tokens.map((t) => parseAmount(t)).filter((n) => n !== null);
 }
@@ -273,6 +278,7 @@ export function extractLedgerFromItems(pagesItems) {
           id: `vch-${entries.length + 1}`,
           date: cols.date || firstToken,
           particulars: cols.particulars || '',
+          narration: cols.narration || '',
           vchNo: cols.vchNo || '',
           refNo: cols.refNo || '',
           vchType: cols.vchType || '',
@@ -316,6 +322,33 @@ export function extractLedgerFromItems(pagesItems) {
           if (cols.description) {
             lastItem.description = `${lastItem.description} ${cols.description}`.trim();
           }
+        }
+      } else if (
+        !inSubTable &&
+        currentEntry &&
+        mainBands &&
+        !/^Page\s+\d+/i.test(line.text.trim()) &&
+        !DATE_RANGE_RE.test(line.text)
+      ) {
+        // Wrapped or split narration / particulars / amount continuation for the parent voucher
+        const cols = assignToColumns(line.items, mainBands);
+        if (cols.narration) {
+          currentEntry.narration = [currentEntry.narration, cols.narration].filter(Boolean).join(' ').trim();
+        }
+        if (cols.particulars && !cols.vchNo) {
+          currentEntry.particulars = [currentEntry.particulars, cols.particulars].filter(Boolean).join(' ').trim();
+        }
+        if (currentEntry.debit === 0) {
+          const d = parseAmount(cols.debit);
+          if (d !== null && d > 0) currentEntry.debit = d;
+        }
+        if (currentEntry.credit === 0) {
+          const c = parseAmount(cols.credit);
+          if (c !== null && c > 0) currentEntry.credit = c;
+        }
+        if (currentEntry.runningBalance === null) {
+          const rb = parseAmount(cols.runningBalance);
+          if (rb !== null) currentEntry.runningBalance = rb;
         }
       }
     }

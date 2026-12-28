@@ -149,4 +149,76 @@ describe('classifierAndAudit', () => {
     expect(result.audit.discrepancy).toBe(0);
     expect(result.audit.warnings).toHaveLength(0);
   });
+
+  it('treats Receipt, Credit Note (SLR*), and Journal credit entries (Discount On Sale / JRN*) as credits without false warnings', () => {
+    const ledger = {
+      meta: { company: 'NAYA SAWERA GHOTKI', accountName: 'PAWAN SARHAD A/C' },
+      openingBalance: 0,
+      closingBalance: -1015600,
+      reportedTotals: { debit: 500000, credit: 1515600 },
+      entries: [
+        {
+          id: 'vch-1',
+          date: '05/10/2026',
+          particulars: 'Meezan Bank Usman',
+          vchNo: 'RCV4080',
+          vchType: 'Receipt',
+          debit: 0,
+          credit: 1500000,
+          runningBalance: -1500000,
+          items: [],
+          warnings: [],
+        },
+        {
+          id: 'vch-2',
+          date: '10/10/2026',
+          particulars: 'Syngenta Sales',
+          vchNo: '680500',
+          vchType: 'Sales',
+          debit: 500000,
+          credit: 0,
+          runningBalance: -1000000,
+          items: [],
+          warnings: [],
+        },
+        {
+          id: 'vch-3',
+          date: '15/10/2026',
+          particulars: 'Syngenta Sales',
+          vchNo: 'SLR901',
+          vchType: 'Credit Note',
+          // Column-shifted into debit, should move to credit when running balance drops
+          debit: 10000,
+          credit: 0,
+          runningBalance: -1010000,
+          items: [],
+          warnings: [],
+        },
+        {
+          id: 'vch-4',
+          date: '20/10/2026',
+          particulars: 'Discount On Sale',
+          vchNo: 'JRN105',
+          vchType: 'Journal',
+          debit: 0,
+          credit: 5600,
+          runningBalance: -1015600,
+          items: [],
+          warnings: [],
+        },
+      ],
+    };
+
+    const result = classifyAndAuditLedger(ledger);
+    expect(result.entries[0].category).toBe('RECEIPT');
+    expect(result.entries[2].category).toBe('SALES_RETURN');
+    expect(result.entries[2].credit).toBe(10000);
+    expect(result.entries[2].debit).toBe(0);
+    expect(result.entries[3].category).toBe('JOURNAL');
+    expect(result.entries[3].credit).toBe(5600);
+    expect(result.entries[3].warnings).toHaveLength(0);
+    expect(result.audit.passed).toBe(true);
+    expect(result.audit.discrepancy).toBe(0);
+    expect(result.audit.actualClosing).toBe(-1015600);
+  });
 });

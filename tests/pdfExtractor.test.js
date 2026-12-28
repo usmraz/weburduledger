@@ -203,4 +203,88 @@ describe('pdfExtractor', () => {
     expect(ledger.reportedTotals.debit ?? 0).toBe(0);
     expect(ledger.reportedTotals.credit).toBe(1500000);
   });
+
+  it('extracts rightmost NARRATION column, merges wrapped narrations, ignores stray 16% fragments, normalizes dot-thousands, and splits fused Current Totals', () => {
+    const page1 = [
+      { str: 'NAYA SAWERA GHOTKI', x: 33, y: 798 },
+      { str: 'PAWAN SARHAD A/C', x: 33, y: 790 },
+      { str: 'Sundry Debtors', x: 33, y: 781 },
+      { str: '01/10/2026 to 28/12/2026', x: 33, y: 773 },
+      { str: 'DATE', x: 35, y: 752 },
+      { str: 'PARTICULARS', x: 75, y: 752 },
+      { str: 'VCH NO', x: 165, y: 752 },
+      { str: 'REF NO', x: 215, y: 752 },
+      { str: 'VCH TYPE', x: 265, y: 752 },
+      { str: 'DEBIT', x: 335, y: 752 },
+      { str: 'CREDIT', x: 385, y: 752 },
+      { str: 'RUNNING', x: 435, y: 756 },
+      { str: 'BALANCE', x: 435, y: 747 },
+      { str: 'NARRATION', x: 500, y: 752 },
+      { str: 'Opening Balance:', x: 265, y: 732 },
+      { str: 'PKR0.00', x: 340, y: 732 },
+      // Advance Receipt with wrapped narration
+      { str: '05/10/2026', x: 35, y: 718 },
+      { str: 'Meezan Bank Usman', x: 75, y: 718 },
+      { str: 'RCV4080', x: 165, y: 718 },
+      { str: 'Receipt', x: 265, y: 718 },
+      { str: '1,500,000.00', x: 375, y: 718 },
+      { str: '(1,500,000.00)', x: 430, y: 718 },
+      { str: 'Advance received via', x: 500, y: 718 },
+      { str: 'online bank transfer', x: 500, y: 708 },
+      // Sales row with dot-thousands and stray 16% fragment near numeric columns
+      { str: '10/10/2026', x: 35, y: 690 },
+      { str: 'Syngenta Sales', x: 75, y: 690 },
+      { str: '680500', x: 165, y: 690 },
+      { str: 'Sales', x: 265, y: 690 },
+      { str: '33.000.00', x: 330, y: 690 },
+      { str: '16%', x: 388, y: 690 },
+      { str: '(1,467,000.00)', x: 430, y: 690 },
+      { str: 'Wheat season', x: 500, y: 690 },
+      // Sub-table with dot-thousands rate 4.700.00
+      { str: 'ITEM/SERVICE', x: 75, y: 672 },
+      { str: 'QUANTITY', x: 158, y: 672 },
+      { str: 'RATE', x: 213, y: 672 },
+      { str: 'VALUE', x: 335, y: 672 },
+      { str: 'AXIAL 330ML', x: 75, y: 658 },
+      { str: '7.00 Pcs', x: 160, y: 658 },
+      { str: '4.700.00', x: 210, y: 658 },
+      { str: '33.000.00', x: 335, y: 658 },
+      // Credit Note (SLR) with wrapped narration
+      { str: '15/10/2026', x: 35, y: 638 },
+      { str: 'Syngenta Sales', x: 75, y: 638 },
+      { str: 'SLR901', x: 165, y: 638 },
+      { str: 'Credit Note', x: 265, y: 638 },
+      { str: '10,000.00', x: 380, y: 638 },
+      { str: '(1,477,000.00)', x: 430, y: 638 },
+      { str: 'Damaged stock return', x: 500, y: 638 },
+      // Journal credit entry (Discount On Sale)
+      { str: '20/10/2026', x: 35, y: 618 },
+      { str: 'Discount On Sale', x: 75, y: 618 },
+      { str: 'JRN105', x: 165, y: 618 },
+      { str: 'Journal', x: 265, y: 618 },
+      { str: '5,000.00', x: 380, y: 618 },
+      { str: '(1,482,000.00)', x: 430, y: 618 },
+      { str: 'Seasonal rebate', x: 500, y: 618 },
+      // Fused Current Total without space between amounts
+      { str: 'Current Total', x: 265, y: 590 },
+      { str: '33,000.001,515,000.00', x: 335, y: 590 },
+      { str: 'Closing Balance:', x: 265, y: 576 },
+      { str: '(PKR1,482,000.00)', x: 340, y: 576 },
+    ];
+
+    const ledger = extractLedgerFromItems([page1]);
+    expect(ledger.entries).toHaveLength(4);
+    expect(ledger.entries[0].narration).toBe('Advance received via online bank transfer');
+    expect(ledger.entries[1].debit).toBe(33000);
+    expect(ledger.entries[1].credit).toBe(0);
+    expect(ledger.entries[1].items[0].rate).toBe(4700);
+    expect(ledger.entries[1].narration).toBe('Wheat season');
+    expect(ledger.entries[2].credit).toBe(10000);
+    expect(ledger.entries[2].narration).toBe('Damaged stock return');
+    expect(ledger.entries[3].credit).toBe(5000);
+    expect(ledger.entries[3].narration).toBe('Seasonal rebate');
+    expect(ledger.reportedTotals.debit).toBe(33000);
+    expect(ledger.reportedTotals.credit).toBe(1515000);
+    expect(ledger.closingBalance).toBe(-1482000);
+  });
 });

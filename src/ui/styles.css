@@ -504,6 +504,13 @@ body {
   background: var(--sheet-row-alt);
 }
 
+.voucher-narration {
+  font-weight: 400;
+  font-size: 0.86em;
+  color: var(--sheet-muted);
+  margin-top: 2px;
+}
+
 .voucher-items-row td {
   padding: 4px 18px 10px 8px;
   background: var(--sheet-bg);

@@ -9,15 +9,19 @@ describe('numberParser', () => {
     expect(parseAmount('0.00')).toBe(0);
   });
 
-  it('parses dot-separated thousands balances like 217.600.00', () => {
+  it('parses dot-separated thousands balances like 217.600.00, 33.000.00, and 4.700.00', () => {
     expect(parseAmount('217.600.00')).toBe(217600);
+    expect(parseAmount('33.000.00')).toBe(33000);
+    expect(parseAmount('4.700.00')).toBe(4700);
     expect(parseAmount('1.234.567.89')).toBe(1234567.89);
     expect(parseAmount('PKR217.600.00')).toBe(217600);
+    expect(parseAmount('(PKR33.000.00)')).toBe(-33000);
   });
 
   it('handles negative/parentheses and blank/invalid strings', () => {
     expect(parseAmount('(5,000.00)')).toBe(-5000);
     expect(parseAmount('(PKR963,600.00)')).toBe(-963600);
+    expect(parseAmount('(PKR1,015,600.00)')).toBe(-1015600);
     expect(parseAmount('(1,500,000.00)')).toBe(-1500000);
     expect(parseAmount('PKR(963,600.00)')).toBe(-963600);
     expect(parseAmount('( PKR 963,600.00 )')).toBe(-963600);

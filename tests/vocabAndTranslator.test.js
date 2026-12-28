@@ -50,6 +50,7 @@ describe('vocabAndTranslator', () => {
         },
         {
           particulars: 'New Custom Party',
+          narration: 'Advance received via online transfer',
           vchType: 'Sales',
           debit: 4600,
           credit: 0,
@@ -58,6 +59,7 @@ describe('vocabAndTranslator', () => {
         },
         {
           particulars: '',
+          narration: '15/10/2026',
           vchType: 'Sales',
           debit: 1000,
           credit: 0,
@@ -71,8 +73,10 @@ describe('vocabAndTranslator', () => {
     const sources = unmapped.map((u) => u.source);
     expect(sources).toContain('BARKAT DAWAI 2026 A/C');
     expect(sources).toContain('New Custom Party');
+    expect(sources).toContain('Advance received via online transfer');
     expect(sources).toContain('UNKNOWN AGRO 500ML');
     expect(sources).not.toContain('Cash');
+    expect(sources).not.toContain('15/10/2026');
     expect(sources).not.toContain('1,000.00');
     expect(sources).not.toContain('15000');
     expect(sources).not.toContain('204600');

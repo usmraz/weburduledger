@@ -14,6 +14,7 @@ function renderVoucherGroup(entry, vocabMap) {
   const particularsUrdu = entry.particulars
     ? translateTerm(entry.particulars, vocabMap)
     : '—';
+  const narrationUrdu = entry.narration ? translateTerm(entry.narration, vocabMap) : '';
   const vchTypeUrdu = entry.vchType ? translateTerm(entry.vchType, vocabMap) : '';
 
   const itemsHtml =
@@ -72,7 +73,10 @@ function renderVoucherGroup(entry, vocabMap) {
     <tbody class="voucher-group">
       <tr class="voucher-main-row">
         <td class="num">${escapeHtml(entry.date)}</td>
-        <td>${escapeHtml(particularsUrdu)}</td>
+        <td>
+          <div>${escapeHtml(particularsUrdu)}</div>
+          ${narrationUrdu ? `<div class="voucher-narration">${escapeHtml(narrationUrdu)}</div>` : ''}
+        </td>
         <td class="num">${escapeHtml(entry.vchNo || '—')}</td>
         <td>${escapeHtml(vchTypeUrdu)}</td>
         <td class="num">${entry.debit > 0 ? formatAmount(entry.debit) : '—'}</td>

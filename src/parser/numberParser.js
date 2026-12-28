@@ -80,7 +80,7 @@ export function parseQuantityWithUnit(raw) {
   const str = String(raw).trim();
   if (!str) return { qty: 0, unit: '' };
 
-  const match = str.match(/^([\d,]+(?:\.\d+)?)\s*(.*)$/);
+  const match = str.match(/^([\d.,]+)\s*(.*)$/);
   if (!match) return { qty: 0, unit: str };
 
   const qty = parseAmount(match[1]) ?? 0;

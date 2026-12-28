@@ -43,6 +43,8 @@ export const DEFAULT_VOCAB_ENTRIES = [
   { source: 'Receipt', urdu: 'وصولی', category: 'label' },
   { source: 'Payment', urdu: 'ادائیگی', category: 'label' },
   { source: 'Sales Return', urdu: 'واپسی مال', category: 'label' },
+  { source: 'Credit Note', urdu: 'کریڈٹ نوٹ', category: 'label' },
+  { source: 'Journal', urdu: 'جرنل', category: 'label' },
   { source: 'Syngenta Sales', urdu: 'سنجینٹا سیلز', category: 'label' },
   { source: 'Cash', urdu: 'نقد', category: 'label' },
   { source: 'Pcs', urdu: 'عدد', category: 'unit' },

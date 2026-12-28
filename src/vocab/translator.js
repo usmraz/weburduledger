@@ -32,6 +32,7 @@ export function collectUnmappedTerms(ledger, vocabMap) {
 
   for (const entry of ledger.entries || []) {
     consider(entry.particulars, 'narration');
+    if (entry.narration) consider(entry.narration, 'narration');
     consider(entry.vchType, 'label');
     for (const item of entry.items || []) {
       consider(item.name, 'sku');

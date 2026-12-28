@@ -10,8 +10,11 @@ export function detectVoucherCategory(vchNo = '', vchType = '') {
   const type = String(vchType).trim().toUpperCase();
 
   if (no.startsWith('RCV') || type.includes('RECEIPT')) return 'RECEIPT';
-  if (no.startsWith('SLR') || type.includes('RETURN')) return 'SALES_RETURN';
+  if (no.startsWith('SLR') || no.startsWith('CN') || type.includes('RETURN') || type.includes('CREDIT NOTE')) {
+    return 'SALES_RETURN';
+  }
   if (no.startsWith('PAY') || type.includes('PAYMENT')) return 'PAYMENT';
+  if (no.startsWith('JRN') || no.startsWith('JV') || type.includes('JOURNAL')) return 'JOURNAL';
   if (type.includes('SALES') || /^\d/.test(no)) return 'SALES';
   return 'OTHER';
 }
