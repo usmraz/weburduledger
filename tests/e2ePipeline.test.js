@@ -65,8 +65,13 @@ describe('E2E 3-step pipeline on Ledger - Barkat Dawai 2026.pdf', () => {
     const sheet = container.querySelector('#ledger-sheet');
     expect(sheet.getAttribute('dir')).toBe('rtl');
     expect(sheet.textContent).toContain('نیا سویرا گھوٹکی');
-    expect(sheet.textContent).toContain('26289585');
     expect(sheet.textContent).toContain('برکت دوائی 2026 کھاتہ');
+    expect(sheet.textContent).not.toContain('26289585');
+    expect(sheet.textContent).not.toContain('فرنچائز کوڈ');
+    expect(sheet.textContent).not.toContain('متفرق قرض دار');
+    expect(sheet.textContent).not.toContain('Sundry Debtors');
+    expect(sheet.textContent).not.toContain('مختصر رپورٹ');
+    expect(sheet.textContent).not.toContain('تفصیلی رپورٹ');
     expect(sheet.querySelectorAll('tbody.voucher-group').length).toBe(21);
     // Compact mode by default: 5-column mock layout, no repeated sub-table headers
     expect(sheet.querySelectorAll('.items-subtable').length).toBe(0);

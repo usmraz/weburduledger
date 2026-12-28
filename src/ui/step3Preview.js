@@ -170,7 +170,6 @@ export function renderStep3Preview(
   const { meta, audit, entries, totals } = ledger;
 
   const accountUrdu = translateTerm(meta.accountName, vocabMap);
-  const groupUrdu = translateTerm(meta.accountGroup, vocabMap);
 
   const tableHtml =
     layoutMode === 'compact'
@@ -281,12 +280,10 @@ export function renderStep3Preview(
       <header class="doc-header">
         <div>
           <h1 class="doc-title">${FIXED_URDU_LABELS.company}</h1>
-          <p class="doc-subtitle">${escapeHtml(accountUrdu)}${groupUrdu ? ` — ${escapeHtml(groupUrdu)}` : ''}</p>
+          <p class="doc-subtitle">${escapeHtml(accountUrdu)}</p>
         </div>
         <div class="doc-meta">
-          <div>${FIXED_URDU_LABELS.franchiseCodeLabel}: <span class="num" dir="ltr">${FIXED_URDU_LABELS.franchiseCode}</span></div>
           <div>${FIXED_URDU_LABELS.periodLabel}: <span class="num date-range" dir="ltr">${escapeHtml(meta.dateRange || '')}</span></div>
-          <div>${layoutMode === 'compact' ? 'مختصر رپورٹ' : 'تفصیلی رپورٹ'}</div>
         </div>
       </header>
 
