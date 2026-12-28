@@ -287,4 +287,77 @@ describe('pdfExtractor', () => {
     expect(ledger.reportedTotals.credit).toBe(1515000);
     expect(ledger.closingBalance).toBe(-1482000);
   });
+
+  it('splits fused credit + runningBalance + narration items and captures pre-row wrapped narration (Pawan Sarhad layout)', () => {
+    const page1 = [
+      { str: 'NAYA SAWERA GHOTKI', x: 32.6, y: 799.8 },
+      { str: 'PAWAN SARHAD A/C', x: 32.6, y: 792.2 },
+      { str: 'Sundry Debtors', x: 32.6, y: 784.5 },
+      { str: '01/01/2026 to 28/12/2026', x: 32.6, y: 776.9 },
+      { str: 'DATE', x: 39.2, y: 758.1 },
+      { str: 'PARTICULARS', x: 74.8, y: 758.1 },
+      { str: 'VCH NO', x: 167.8, y: 758.1 },
+      { str: 'REF NO', x: 229.8, y: 758.1 },
+      { str: 'VCH TYPE', x: 288.7, y: 758.1 },
+      { str: 'DEBIT', x: 402.1, y: 758.1 },
+      { str: 'CREDIT', x: 447.8, y: 758.1 },
+      { str: 'RUNNING', x: 482.9, y: 762.2 },
+      { str: 'BALANCE', x: 484.9, y: 753.5 },
+      { str: 'NARRATION', x: 524.1, y: 758.1 },
+      { str: 'Opening Balance:', x: 283.7, y: 739.8 },
+      { str: 'PKR0.00', x: 402.1, y: 739.8 },
+      // RCV4080 with narration starting slightly above the date row and fused credit + runningBalance
+      { str: 'Online recvd for', x: 519.0, y: 730.1 },
+      { str: '08/10/2026', x: 34.1, y: 722.5 },
+      { str: 'BAF UTG', x: 69.7, y: 722.5 },
+      { str: 'RCV4080', x: 162.7, y: 722.5 },
+      { str: 'Receipt', x: 283.7, y: 722.5 },
+      { str: '1,500,000.00 (1,500,000.00) ', x: 437.7, y: 722.5 },
+      { str: 'Wheat ABS @', x: 519.0, y: 722.5 },
+      { str: '16%', x: 519.0, y: 714.9 },
+      // Sales 282,000.00
+      { str: '08/11/2026', x: 34.1, y: 705.2 },
+      { str: 'Syngenta Sales', x: 69.7, y: 705.2 },
+      { str: '2026-85', x: 162.7, y: 705.2 },
+      { str: 'Sales', x: 283.7, y: 705.2 },
+      { str: '282,000.00', x: 393.4, y: 705.2 },
+      { str: '(1,218,000.00)', x: 476.3, y: 705.2 },
+      // Sales 254,400.00 (combining remaining sales to match totalDebits 536,400)
+      { str: '20/12/2026', x: 34.1, y: 484.1 },
+      { str: 'Syngenta Sales', x: 69.7, y: 484.1 },
+      { str: '64184', x: 162.7, y: 484.1 },
+      { str: 'Sales', x: 283.7, y: 484.1 },
+      { str: '254,400.00', x: 393.4, y: 484.1 },
+      { str: '(963,600.00)', x: 481.4, y: 484.1 },
+      // Credit Note SLR676 with fused credit + runningBalance + narration
+      { str: '26/12/2026', x: 34.1, y: 419.6 },
+      { str: 'Sales Return', x: 69.7, y: 419.6 },
+      { str: 'SLR676', x: 162.7, y: 419.6 },
+      { str: 'Credit Note', x: 283.7, y: 419.6 },
+      { str: '47,000.00 (1,010,600.00) test', x: 446.3, y: 419.6 },
+      // Journal JRN2263 with fused credit + runningBalance + narration
+      { str: '26/12/2026', x: 34.1, y: 355.0 },
+      { str: 'Discount On Sale', x: 69.7, y: 355.0 },
+      { str: 'JRN2263', x: 162.7, y: 355.0 },
+      { str: 'Journal', x: 283.7, y: 355.0 },
+      { str: '5,000.00 (1,015,600.00) discount test', x: 449.9, y: 355.0 },
+      { str: 'Current Total', x: 283.7, y: 345.4 },
+      { str: 'PKR536,400.00 PKR1,552,000.00', x: 382.8, y: 345.4 },
+      { str: 'Closing Balance:', x: 283.7, y: 335.7 },
+      { str: '(PKR1,015,600.00)', x: 373.6, y: 335.7 },
+    ];
+
+    const ledger = extractLedgerFromItems([page1]);
+    expect(ledger.entries).toHaveLength(5);
+    expect(ledger.entries[0].credit).toBe(1500000);
+    expect(ledger.entries[0].runningBalance).toBe(-1500000);
+    expect(ledger.entries[0].narration).toBe('Online recvd for Wheat ABS @ 16%');
+    expect(ledger.entries[3].credit).toBe(47000);
+    expect(ledger.entries[3].runningBalance).toBe(-1010600);
+    expect(ledger.entries[3].narration).toBe('test');
+    expect(ledger.entries[4].credit).toBe(5000);
+    expect(ledger.entries[4].runningBalance).toBe(-1015600);
+    expect(ledger.entries[4].narration).toBe('discount test');
+    expect(ledger.closingBalance).toBe(-1015600);
+  });
 });

@@ -128,12 +128,45 @@ const ITEM_COLUMN_SPECS = [
   { key: 'description', match: /^DESCRIPTION$/i },
 ];
 
+const AMOUNT_TOKEN_RE =
+  /\(\s*(?:PKR|RS\.?|₨)?\s*-?(?:[\d,]+(?:\.\d{3})*\.\d{2}|[\d,]+(?:\.\d+)+)\s*\)|(?:PKR|RS\.?|₨)?\s*\(?\s*-?(?:[\d,]+(?:\.\d{3})*\.\d{2}|[\d,]+(?:\.\d+)+)\s*\)?/gi;
+
 function extractAmountsFromLine(text) {
-  const tokens =
-    String(text).match(
-      /\(\s*(?:PKR|RS\.?|₨)?\s*-?(?:[\d,]+(?:\.\d{3})*\.\d{2}|[\d,]+(?:\.\d+)+)\s*\)|(?:PKR|RS\.?|₨)?\s*\(?\s*-?(?:[\d,]+(?:\.\d{3})*\.\d{2}|[\d,]+(?:\.\d+)+)\s*\)?/gi
-    ) || [];
+  const tokens = String(text).match(AMOUNT_TOKEN_RE) || [];
   return tokens.map((t) => parseAmount(t)).filter((n) => n !== null);
+}
+
+/**
+ * Parses a numeric column string that may contain fused amount + running balance + trailing narration
+ * (e.g., "1,500,000.00 (1,500,000.00) " or "47,000.00 (1,010,600.00) test").
+ */
+function parseFusedNumericAndTrailing(raw) {
+  const str = String(raw ?? '').trim();
+  if (!str) return { primary: null, secondary: null, trailingText: '' };
+
+  const direct = parseAmount(str);
+  if (direct !== null) {
+    return { primary: direct, secondary: null, trailingText: '' };
+  }
+
+  const re = new RegExp(AMOUNT_TOKEN_RE.source, 'gi');
+  const amounts = [];
+  let lastEnd = 0;
+  let match;
+  while ((match = re.exec(str)) !== null) {
+    const val = parseAmount(match[0]);
+    if (val !== null) {
+      amounts.push(val);
+      lastEnd = re.lastIndex;
+    }
+  }
+
+  const trailingText = amounts.length > 0 ? str.slice(lastEnd).trim() : '';
+  return {
+    primary: amounts[0] ?? null,
+    secondary: amounts[1] ?? null,
+    trailingText,
+  };
 }
 
 function isMainHeaderLine(line) {
@@ -167,6 +200,7 @@ export function extractLedgerFromItems(pagesItems) {
   let inSubTable = false;
   let currentEntry = null;
   let headerLinesCaptured = false;
+  let pendingPreRowNarration = [];
 
   for (let p = 0; p < pagesItems.length; p++) {
     const lines = groupItemsIntoLines(pagesItems[p]);
@@ -270,15 +304,31 @@ export function extractLedgerFromItems(pagesItems) {
       if (DATE_RE.test(firstToken) && mainBands) {
         inSubTable = false;
         const cols = assignToColumns(line.items, mainBands);
-        const debitVal = parseAmount(cols.debit) ?? 0;
-        const creditVal = parseAmount(cols.credit) ?? 0;
-        const balanceVal = parseAmount(cols.runningBalance);
+        const debitParsed = parseFusedNumericAndTrailing(cols.debit);
+        const creditParsed = parseFusedNumericAndTrailing(cols.credit);
+        const balanceParsed = parseFusedNumericAndTrailing(cols.runningBalance);
+
+        const debitVal = debitParsed.primary ?? 0;
+        const creditVal = creditParsed.primary ?? 0;
+        const balanceVal =
+          balanceParsed.primary ?? creditParsed.secondary ?? debitParsed.secondary ?? null;
+        const fusedNarration = [
+          debitParsed.trailingText,
+          creditParsed.trailingText,
+          balanceParsed.trailingText,
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .trim();
 
         currentEntry = {
           id: `vch-${entries.length + 1}`,
           date: cols.date || firstToken,
           particulars: cols.particulars || '',
-          narration: cols.narration || '',
+          narration: [...pendingPreRowNarration, cols.narration, fusedNarration]
+            .filter(Boolean)
+            .join(' ')
+            .trim(),
           vchNo: cols.vchNo || '',
           refNo: cols.refNo || '',
           vchType: cols.vchType || '',
@@ -288,6 +338,7 @@ export function extractLedgerFromItems(pagesItems) {
           items: [],
           warnings: [],
         };
+        pendingPreRowNarration = [];
         entries.push(currentEntry);
         continue;
       }
@@ -325,13 +376,18 @@ export function extractLedgerFromItems(pagesItems) {
         }
       } else if (
         !inSubTable &&
-        currentEntry &&
         mainBands &&
         !/^Page\s+\d+/i.test(line.text.trim()) &&
         !DATE_RANGE_RE.test(line.text)
       ) {
-        // Wrapped or split narration / particulars / amount continuation for the parent voucher
         const cols = assignToColumns(line.items, mainBands);
+        if (!currentEntry) {
+          if (cols.narration && !cols.vchNo && !cols.debit && !cols.credit && !cols.runningBalance) {
+            pendingPreRowNarration.push(cols.narration);
+          }
+          continue;
+        }
+        // Wrapped or split narration / particulars / amount continuation for the parent voucher
         if (cols.narration) {
           currentEntry.narration = [currentEntry.narration, cols.narration].filter(Boolean).join(' ').trim();
         }
