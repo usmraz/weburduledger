@@ -1,4 +1,4 @@
-import { formatAmount } from '../parser/numberParser.js';
+import { formatAccountingBalance, formatAmount } from '../parser/numberParser.js';
 import { exportHistoryJSON, parseHistoryJSON } from '../history/historyStore.js';
 
 function escapeHtml(str) {
@@ -74,11 +74,11 @@ export function renderHistoryModal(
                           • <span>${escapeHtml(formatTimestamp(item.timestamp))}</span>
                         </div>
                         <div class="history-totals mono">
-                          <span>Open: ${formatAmount(item.openingBalance)}</span>
+                          <span>Open: ${formatAccountingBalance(item.openingBalance)}${item.openingBalance < 0 ? ' Cr' : ''}</span>
                           <span>Dr: ${formatAmount(item.totalDebits)}</span>
                           <span>Cr: ${formatAmount(item.totalCredits)}</span>
                           <span>Disc: ${formatAmount(item.totalDiscount)}</span>
-                          <span>Close: <strong>${formatAmount(item.closingBalance)}</strong></span>
+                          <span>Close: <strong>${formatAccountingBalance(item.closingBalance)}${item.closingBalance < 0 ? ' Cr' : ''}</strong></span>
                         </div>
                       </div>
                       <div class="history-item-actions">

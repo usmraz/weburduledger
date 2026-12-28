@@ -124,7 +124,10 @@ const ITEM_COLUMN_SPECS = [
 ];
 
 function extractAmountsFromLine(text) {
-  const tokens = String(text).match(/(?:PKR|RS\.?|₨)?\s*\(?-?[\d,]+(?:\.\d+)+\)?/gi) || [];
+  const tokens =
+    String(text).match(
+      /\(\s*(?:PKR|RS\.?|₨)?\s*-?[\d,]+(?:\.\d+)+\s*\)|(?:PKR|RS\.?|₨)?\s*\(?\s*-?[\d,]+(?:\.\d+)+\s*\)?/gi
+    ) || [];
   return tokens.map((t) => parseAmount(t)).filter((n) => n !== null);
 }
 
@@ -204,10 +207,12 @@ export function extractLedgerFromItems(pagesItems) {
         continue;
       }
 
-      // Opening Balance
+      // Opening Balance (only capture initial opening balance, never overwrite mid-table)
       if (upper.includes('OPENING BALANCE')) {
-        const amounts = extractAmountsFromLine(line.text);
-        if (amounts.length > 0) openingBalance = amounts[amounts.length - 1];
+        if (openingBalance === null && entries.length === 0) {
+          const amounts = extractAmountsFromLine(line.text);
+          if (amounts.length > 0) openingBalance = amounts[amounts.length - 1];
+        }
         continue;
       }
 
@@ -219,7 +224,14 @@ export function extractLedgerFromItems(pagesItems) {
           reportedTotals.debit = amounts[0];
           reportedTotals.credit = amounts[1];
         } else if (amounts.length === 1) {
-          reportedTotals.debit = amounts[0];
+          const cols = mainBands ? assignToColumns(line.items, mainBands) : {};
+          const colCredit = parseAmount(cols.credit);
+          const colDebit = parseAmount(cols.debit);
+          if (colCredit !== null && colDebit === null) {
+            reportedTotals.credit = colCredit;
+          } else {
+            reportedTotals.debit = amounts[0];
+          }
         }
         continue;
       }

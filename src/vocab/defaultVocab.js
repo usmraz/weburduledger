@@ -30,6 +30,8 @@ export const FIXED_URDU_LABELS = {
   tax: 'ٹیکس',
   netAmount: 'خالص رقم',
   totalDiscount: 'کل رعایت',
+  creditBalance: 'کریڈٹ / واجب الادا',
+  creditShort: 'کریڈٹ',
 };
 
 export const DEFAULT_VOCAB_ENTRIES = [

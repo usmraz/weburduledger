@@ -91,4 +91,62 @@ describe('classifierAndAudit', () => {
     expect(result.audit.discrepancy).toBe(-5000);
     expect(result.audit.warnings.some((w) => w.includes('Closing balance mismatch'))).toBe(true);
   });
+
+  it('reconciles credit/payable balances (Opening 0 + Debits 536,400 - Credits 1,500,000 == Closing -963,600) with zero discrepancy', () => {
+    const ledger = {
+      meta: { company: 'NAYA SAWERA GHOTKI', accountName: 'PAWAN SARHAD A/C' },
+      openingBalance: 0,
+      closingBalance: -963600,
+      reportedTotals: { debit: 536400, credit: 1500000 },
+      entries: [
+        {
+          id: 'vch-1',
+          date: '05/10/2026',
+          particulars: 'Meezan Bank Usman',
+          vchNo: 'RCV4080',
+          vchType: 'Receipt',
+          debit: 0,
+          credit: 1500000,
+          runningBalance: -1500000,
+          items: [],
+          warnings: [],
+        },
+        {
+          id: 'vch-2',
+          date: '10/10/2026',
+          particulars: 'Syngenta Sales',
+          vchNo: '680500',
+          vchType: 'Sales',
+          debit: 282000,
+          credit: 0,
+          runningBalance: -1218000,
+          items: [],
+          warnings: [],
+        },
+        {
+          id: 'vch-3',
+          date: '15/11/2026',
+          particulars: 'Syngenta Sales',
+          vchNo: '680900',
+          vchType: 'Sales',
+          debit: 254400,
+          credit: 0,
+          runningBalance: -963600,
+          items: [],
+          warnings: [],
+        },
+      ],
+    };
+
+    const result = classifyAndAuditLedger(ledger);
+    expect(result.entries[0].category).toBe('RECEIPT');
+    expect(result.audit.passed).toBe(true);
+    expect(result.audit.opening).toBe(0);
+    expect(result.audit.totalDebits).toBe(536400);
+    expect(result.audit.totalCredits).toBe(1500000);
+    expect(result.audit.expectedClosing).toBe(-963600);
+    expect(result.audit.actualClosing).toBe(-963600);
+    expect(result.audit.discrepancy).toBe(0);
+    expect(result.audit.warnings).toHaveLength(0);
+  });
 });

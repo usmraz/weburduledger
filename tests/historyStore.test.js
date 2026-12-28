@@ -124,4 +124,50 @@ describe('historyStore', () => {
     expect(list).toHaveLength(1);
     expect(list[0].accountTitle).toBe('BACKUP PARTY');
   });
+
+  it('preserves negative credit/payable closing balances in snapshots and JSON export/import', async () => {
+    const creditLedger = {
+      meta: {
+        company: 'NAYA SAWERA GHOTKI',
+        accountName: 'PAWAN SARHAD A/C',
+        accountGroup: 'Sundry Debtors',
+        dateRange: '01/10/2026 to 27/12/2026',
+      },
+      audit: {
+        passed: true,
+        opening: 0,
+        totalDebits: 536400,
+        totalCredits: 1500000,
+        expectedClosing: -963600,
+        actualClosing: -963600,
+        discrepancy: 0,
+        warnings: [],
+      },
+      totals: { totalGross: 536400, totalDiscount: 0, totalTax: 0 },
+      entries: [],
+    };
+
+    const snap = buildHistorySnapshot({
+      fileName: 'Ledger - Pawan Sarhad.pdf',
+      ledger: creditLedger,
+      timestamp: 9000,
+      id: 'h-pawan',
+    });
+
+    expect(snap.openingBalance).toBe(0);
+    expect(snap.totalDebits).toBe(536400);
+    expect(snap.totalCredits).toBe(1500000);
+    expect(snap.closingBalance).toBe(-963600);
+    expect(snap.auditStatus).toBe('matched');
+
+    await saveHistoryEntry(snap);
+    const json = exportHistoryJSON(await loadHistoryList());
+    await clearHistory();
+    await importHistoryEntries(parseHistoryJSON(json));
+
+    const reloaded = await loadHistoryList();
+    expect(reloaded).toHaveLength(1);
+    expect(reloaded[0].closingBalance).toBe(-963600);
+    expect(reloaded[0].auditStatus).toBe('matched');
+  });
 });

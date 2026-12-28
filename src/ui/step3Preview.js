@@ -1,4 +1,4 @@
-import { formatAmount } from '../parser/numberParser.js';
+import { formatAccountingBalance, formatAmount } from '../parser/numberParser.js';
 import { FIXED_URDU_LABELS } from '../vocab/defaultVocab.js';
 import { translateTerm } from '../vocab/translator.js';
 
@@ -77,7 +77,13 @@ function renderVoucherGroup(entry, vocabMap) {
         <td>${escapeHtml(vchTypeUrdu)}</td>
         <td class="num">${entry.debit > 0 ? formatAmount(entry.debit) : '—'}</td>
         <td class="num">${entry.credit > 0 ? formatAmount(entry.credit) : '—'}</td>
-        <td class="num">${entry.runningBalance !== null && entry.runningBalance !== undefined ? formatAmount(entry.runningBalance) : '—'}</td>
+        <td class="num">${
+          entry.runningBalance !== null && entry.runningBalance !== undefined
+            ? entry.runningBalance < 0
+              ? `${formatAccountingBalance(entry.runningBalance)} <span style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 0.8em;">${FIXED_URDU_LABELS.creditShort}</span>`
+              : formatAmount(entry.runningBalance)
+            : '—'
+        }</td>
       </tr>
       ${itemsHtml}
     </tbody>
@@ -132,7 +138,7 @@ export function renderStep3Preview(
 
       <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: 600;">
         <span>${FIXED_URDU_LABELS.ledgerTitle}</span>
-        <span>${FIXED_URDU_LABELS.openingBalance}: <span class="mono">${formatAmount(audit.opening)}</span></span>
+        <span>${FIXED_URDU_LABELS.openingBalance}: <span class="mono" dir="ltr">${formatAccountingBalance(audit.opening)}</span>${audit.opening < 0 ? ` <span style="font-size: 0.85em; color: var(--accent);">(${FIXED_URDU_LABELS.creditBalance})</span>` : ''}</span>
       </div>
 
       <table class="urdu-ledger-table">
@@ -165,7 +171,8 @@ export function renderStep3Preview(
         </div>
         <div class="footer-total-box">
           <div>${FIXED_URDU_LABELS.closingBalance}</div>
-          <div class="mono" style="font-weight: 700;">${formatAmount(audit.actualClosing)}</div>
+          <div class="mono" dir="ltr" style="font-weight: 700;">${formatAccountingBalance(audit.actualClosing)}</div>
+          ${audit.actualClosing < 0 ? `<div style="font-size: 0.82em; color: var(--accent); font-weight: 600;">${FIXED_URDU_LABELS.creditBalance}</div>` : ''}
         </div>
       </footer>
     </div>

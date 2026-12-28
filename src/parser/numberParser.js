@@ -8,12 +8,15 @@ export function parseAmount(raw) {
   if (!str || str === '-' || str === '—') return null;
 
   let negative = false;
+  // Strip leading currency prefix if outside parentheses, e.g. "PKR(963,600.00)"
+  str = str.replace(/^(PKR|RS\.?|₨)\s*/i, '').trim();
+
   if (str.startsWith('(') && str.endsWith(')')) {
     negative = true;
     str = str.slice(1, -1).trim();
   }
 
-  // Strip currency prefixes and whitespace
+  // Strip currency prefixes and whitespace inside parentheses, e.g. "(PKR963,600.00)"
   str = str.replace(/^(PKR|RS\.?|₨)\s*/i, '').trim();
   if (str.startsWith('-')) {
     negative = true;
@@ -53,6 +56,20 @@ export function formatAmount(value, decimals = 2) {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   });
+}
+
+/**
+ * Formats an accounting balance, rendering negative (credit/payable) values in parentheses.
+ */
+export function formatAccountingBalance(value, decimals = 2) {
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) {
+    return '0.00';
+  }
+  const num = Number(value);
+  if (num < 0) {
+    return `(${formatAmount(Math.abs(num), decimals)})`;
+  }
+  return formatAmount(num, decimals);
 }
 
 /**

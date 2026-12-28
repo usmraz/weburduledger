@@ -1,4 +1,4 @@
-import { formatAmount } from '../parser/numberParser.js';
+import { formatAccountingBalance, formatAmount } from '../parser/numberParser.js';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -68,15 +68,16 @@ export function renderStep1Upload(container, state, { onFileSelected, onNextStep
     <div class="banner ${audit.passed ? 'banner-ok' : 'banner-err'}">
       ${
         audit.passed
-          ? `Audit Passed: Opening (${formatAmount(audit.opening)}) + Debits (${formatAmount(audit.totalDebits)}) − Credits (${formatAmount(audit.totalCredits)}) = Closing (${formatAmount(audit.expectedClosing)})`
-          : `Audit Warning: Expected Closing ${formatAmount(audit.expectedClosing)} ≠ PDF Closing ${formatAmount(audit.actualClosing)} (Discrepancy: ${formatAmount(audit.discrepancy)})`
+          ? `Audit Passed: Opening (${formatAccountingBalance(audit.opening)}) + Debits (${formatAmount(audit.totalDebits)}) − Credits (${formatAmount(audit.totalCredits)}) = Closing (${formatAccountingBalance(audit.expectedClosing)}${audit.expectedClosing < 0 ? ' Credit / Payable' : ''})`
+          : `Audit Warning: Expected Closing ${formatAccountingBalance(audit.expectedClosing)} ≠ PDF Closing ${formatAccountingBalance(audit.actualClosing)} (Discrepancy: ${formatAmount(audit.discrepancy)})`
       }
     </div>
 
     <div class="audit-grid">
       <div class="stat-box">
         <div class="stat-label">Opening Balance</div>
-        <div class="stat-val mono">${formatAmount(audit.opening)}</div>
+        <div class="stat-val mono">${formatAccountingBalance(audit.opening)}</div>
+        ${audit.opening < 0 ? '<div style="font-size: 0.75rem; color: var(--accent); font-weight: 600;">Credit / Payable</div>' : ''}
       </div>
       <div class="stat-box">
         <div class="stat-label">Total Debits</div>
@@ -88,7 +89,8 @@ export function renderStep1Upload(container, state, { onFileSelected, onNextStep
       </div>
       <div class="stat-box">
         <div class="stat-label">Closing Balance</div>
-        <div class="stat-val mono">${formatAmount(audit.actualClosing)}</div>
+        <div class="stat-val mono">${formatAccountingBalance(audit.actualClosing)}</div>
+        ${audit.actualClosing < 0 ? '<div style="font-size: 0.75rem; color: var(--accent); font-weight: 600;">Credit / Payable</div>' : ''}
       </div>
       <div class="stat-box">
         <div class="stat-label">Vouchers Parsed</div>

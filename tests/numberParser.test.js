@@ -17,6 +17,10 @@ describe('numberParser', () => {
 
   it('handles negative/parentheses and blank/invalid strings', () => {
     expect(parseAmount('(5,000.00)')).toBe(-5000);
+    expect(parseAmount('(PKR963,600.00)')).toBe(-963600);
+    expect(parseAmount('(1,500,000.00)')).toBe(-1500000);
+    expect(parseAmount('PKR(963,600.00)')).toBe(-963600);
+    expect(parseAmount('( PKR 963,600.00 )')).toBe(-963600);
     expect(parseAmount('-1,200.50')).toBe(-1200.5);
     expect(parseAmount('')).toBeNull();
     expect(parseAmount('-')).toBeNull();
